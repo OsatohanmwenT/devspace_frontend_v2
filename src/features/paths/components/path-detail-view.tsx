@@ -82,7 +82,8 @@ function PathDetail({ data }: { data: PathDetailData }) {
         My learning
       </button>
 
-      <div className="grid grid-cols-[minmax(0,700px)_minmax(340px,420px)] items-start justify-between gap-14 max-[900px]:grid-cols-1 max-[900px]:gap-9 max-tab:gap-6">
+      <div className="grid grid-cols-[minmax(340px,420px)_minmax(0,700px)] items-start justify-between gap-14 max-[900px]:grid-cols-1 max-[900px]:gap-9 max-tab:gap-6">
+        <RegionSummary region={selectedRegion} accent={accent} onOpenResource={setResource} />
         
         <div className="mx-auto grid w-[min(100%,700px)] min-w-0 grid-cols-[minmax(0,1fr)] gap-12">
           {frameworkReady && (
@@ -118,7 +119,6 @@ function PathDetail({ data }: { data: PathDetailData }) {
             onListen={audioLesson ? () => setListening(true) : undefined}
           />
         </div>
-        <RegionSummary region={selectedRegion} accent={accent} onOpenResource={setResource} className="max-[900px]:order-first" />
       </div>
 
       {resource === "cheatsheet" && (
