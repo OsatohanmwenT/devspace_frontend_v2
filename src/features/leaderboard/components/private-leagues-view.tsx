@@ -1,10 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { CheckIcon } from "~/components/ui/icons";
 import { BackLink } from "~/components/ui/nav-link";
+import { LeaderboardTabs } from "./leaderboard-tabs";
 import { useLoad } from "~/hooks/use-load";
 import { useToast } from "~/providers/toast-provider";
 import type { LeaderboardEntry } from "~/types/leaderboard";
@@ -93,7 +93,7 @@ function PrivateLeagueDetail({ league, data, onBack, onUpdate, onSwitch, initial
   );
 }
 
-function PrivateLeaguesContent({ initial, onBack, initialCode }: { initial: PrivateLeaguesData; onBack: () => void; initialCode?: string }) {
+function PrivateLeaguesContent({ initial, initialCode }: { initial: PrivateLeaguesData; initialCode?: string }) {
   const [data, setData] = useState(initial);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [initialPage, setInitialPage] = useState<"standings" | "space">("standings");
@@ -104,7 +104,7 @@ function PrivateLeaguesContent({ initial, onBack, initialCode }: { initial: Priv
     <main className="mx-auto grid w-[min(100%,904px)] content-start gap-6 px-[22px] pt-8 pb-16 max-[900px]:px-[18px] max-tab:pt-6" aria-label="Private leagues">
       {selected ? <PrivateLeagueDetail key={selected.id} league={selected} data={data} initialPage={initialPage} onBack={() => { setSelectedId(null); setInitialPage("standings"); }} onUpdate={setData} onSwitch={(id) => { setInitialPage("space"); setSelectedId(id); }} /> : (
         <>
-          <div className="justify-self-start"><BackLink onClick={onBack}>Back to your league</BackLink></div>
+          <LeaderboardTabs view="private" />
           <div className="grid gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-xl font-semibold text-neutral-800 dark:text-night-ink">Private leagues</h1><div className="flex gap-2"><Button variant="neutral" className="min-h-10 text-sm" onClick={() => setDialog("join")}>Join with code</Button><Button className="min-h-10 text-sm" onClick={() => setDialog("create")}>Create a league</Button></div></div>
             {data.leagues.length === 0 ? <section className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-neutral-300 px-5 py-10 text-center dark:border-night-line"><span aria-hidden="true" className="text-3xl">🏁</span><strong className="text-[15px] font-semibold text-neutral-800 dark:text-night-ink">Race the people you actually know</strong><p className="max-w-[420px] text-sm text-ink-soft dark:text-night-soft">Start a league for your study group or classmates, or join one with a friend’s 6-character code.</p><Button className="mt-1 min-h-10 text-sm" onClick={() => setDialog("create")}>Create your first league</Button></section> : (
@@ -124,14 +124,13 @@ function PrivateLeaguesContent({ initial, onBack, initialCode }: { initial: Priv
   );
 }
 
-export function PrivateLeaguesView({ onBack, initialCode }: { onBack: () => void; initialCode?: string }) {
+export function PrivateLeaguesView({ initialCode }: { initialCode?: string }) {
   const result = useLoad(getPrivateLeagues);
   if (result.status === "error") return <main className="mx-auto max-w-[860px] p-6 text-neutral-800 dark:text-night-ink" role="alert">Couldn’t load private leagues. Refresh to try again.</main>;
   if (result.status !== "ready") return <main className="min-h-dvh" aria-busy="true" />;
-  return <PrivateLeaguesContent initial={result.data} onBack={onBack} initialCode={initialCode} />;
+  return <PrivateLeaguesContent initial={result.data} initialCode={initialCode} />;
 }
 
 export function PrivateLeagueInvite({ code }: { code: string }) {
-  const router = useRouter();
-  return <PrivateLeaguesView initialCode={code} onBack={() => router.push("/leaderboard")} />;
+  return <PrivateLeaguesView initialCode={code} />;
 }

@@ -27,7 +27,9 @@ import { LessonDialog } from "./lesson-dialog";
 import { LessonFooter, type FooterAction } from "./lesson-footer";
 import { LessonCodeEditor } from "./lesson-code-editor";
 import { LessonHeader } from "./lesson-header";
+import { clearArrival, isArriving } from "../lib/launch-arrival";
 import { LessonLoading } from "./lesson-loading";
+import { LESSON_SCENE, LessonScene } from "./lesson-scene";
 import { LessonProgressStrip } from "./lesson-progress-strip";
 import { NotesDrawer } from "./notes-drawer";
 import { LessonQuestion } from "./lesson-question";
@@ -250,6 +252,8 @@ function LessonScreen({ lesson, xp, profile }: { lesson: Lesson; xp: number; pro
       aria-label="Lesson"
       style={{ "--devy-panel-width": `${panelWidth}px` } as React.CSSProperties}
     >
+      {/* The lesson opens out of the intro's backdrop instead of cutting to it. */}
+      <div className={`pointer-events-none absolute inset-0 z-70 animate-scene-out motion-reduce:hidden ${LESSON_SCENE}`} aria-hidden="true" />
       {glow && <div key={glow.count} className={`pointer-events-none absolute inset-0 z-60 animate-lesson-glow ${GLOW[glow.tone]}`} aria-hidden="true" />}
 
       {/* Break screens (between concepts, skill check, lesson complete) are full
@@ -282,7 +286,7 @@ function LessonScreen({ lesson, xp, profile }: { lesson: Lesson; xp: number; pro
         />
       )}
 
-      <main className={`min-h-0 min-w-0 overflow-auto transition-[margin-left] duration-[180ms] ease-in-out ${devyPanelOpen ? "ml-[var(--devy-panel-width)] max-[720px]:mt-[min(42vh,340px)] max-[720px]:ml-0" : ""}`}>
+      <main className={`min-h-0 min-w-0 animate-rise-in overflow-auto [animation-delay:120ms] motion-reduce:animate-none transition-[margin-left] duration-[180ms] ease-in-out ${devyPanelOpen ? "ml-[var(--devy-panel-width)] max-[720px]:mt-[min(42vh,340px)] max-[720px]:ml-0" : ""}`}>
         {step.kind === "activity" && step.type === "article" && <LessonArticle article={step.content} lessonTitle={lesson.title} />}
         {step.kind === "activity" && step.type === "question" && (
           <div className="mx-auto grid min-h-full w-[min(100%,760px)] place-items-center px-7 py-10 max-[720px]:px-5 max-[720px]:py-6">
@@ -409,9 +413,17 @@ export function LessonView({ lessonId }: { lessonId: string }) {
   // Bumped when the lesson goes away, so every visit mounts a fresh screen.
   const [visit, setVisit] = useState(0);
 
+  // Devy already played the intro on the roadmap, so it is not shown again.
+  const carriedIn = isArriving(lessonId);
+  const showing = loaded.status === "ready" && prepared;
+
+  useEffect(() => {
+    if (showing) clearArrival();
+  }, [showing]);
+
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timer = window.setTimeout(() => setPrepared(true), reduced ? 0 : LOADING_MS);
+    const timer = window.setTimeout(() => setPrepared(true), reduced || isArriving(lessonId) ? 0 : LOADING_MS);
     return () => {
       window.clearTimeout(timer);
       // Next keeps a left page alive and restores it as it was, so an open
@@ -420,13 +432,13 @@ export function LessonView({ lessonId }: { lessonId: string }) {
       setPrepared(false);
       setVisit((count) => count + 1);
     };
-  }, []);
+  }, [lessonId]);
 
   if (loaded.status === "error") return <UnavailableLesson lessonId={lessonId} onBack={() => router.push("/paths")} />;
-  if (loaded.status !== "ready") return <LessonLoading title="Your lesson" />;
+  if (loaded.status !== "ready") return carriedIn ? <LessonScene /> : <LessonLoading />;
 
   const [lesson, summary, profile] = loaded.data;
   if (!lesson) return <UnavailableLesson lessonId={lessonId} onBack={() => router.push("/paths")} />;
-  if (!prepared) return <LessonLoading title={lesson.title} />;
+  if (!prepared) return carriedIn ? <LessonScene /> : <LessonLoading title={lesson.title} />;
   return <LessonScreen key={visit} lesson={lesson} xp={summary.xp} profile={profile} />;
 }

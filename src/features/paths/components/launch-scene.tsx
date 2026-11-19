@@ -1,41 +1,52 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useState } from "react";
 import { LESSON_SCENE } from "~/features/lesson";
+import type { LaunchPhase } from "../hooks/use-lesson-launch";
 
-// How far the curved crest stands above the scene's flat top edge.
-const CREST_PX = 88;
+const SETTLE = [0.22, 1, 0.36, 1] as const;
 
-// The lesson's blue intro scene, the same one its loading screen shows. It
-// rises from the bottom of the screen right behind Devy as he flies off the
-// top, so he seems to pull the new screen in after him.
-//
-// It arrives as a swell rather than a flat sheet: the leading edge is a wide
-// curve that glows as it travels, and the motion eases in slowly (Devy is still
-// clearing the pad), surges through the middle, then settles onto the top of
-// the screen instead of stopping dead.
-export function LaunchScene({ onCovered }: { onCovered: () => void }) {
-  // Starts far enough down that the crest is below the screen too.
-  const [startY] = useState(() => window.innerHeight + CREST_PX);
+// How much of the roadmap each phase lets through: it dims while Devy clears
+// his pad, then the scene takes over as he glides in.
+const COVER: Partial<Record<LaunchPhase, number>> = { clearing: 0.6 };
+
+const LINES = { waiting: {}, shown: { transition: { staggerChildren: 0.07 } }, cleared: {} };
+
+const LINE = {
+  waiting: { opacity: 0, y: 12 },
+  shown: { opacity: 1, y: 0, transition: { duration: 0.28, ease: SETTLE } },
+  cleared: { opacity: 0, y: -8, transition: { duration: 0.18, ease: "easeIn" as const } },
+};
+
+// The lesson's intro, played over the roadmap: the lesson's own backdrop fades
+// in, Devy glides to the empty spot kept for him here (see DevyFlyer), and the
+// lesson's name arrives under him. The lesson then opens on the same backdrop.
+export function LaunchScene({ phase, title }: { phase: LaunchPhase; title: string }) {
+  const text = phase === "landed" ? "shown" : phase === "leaving" ? "cleared" : "waiting";
 
   return (
-    <motion.div
-      aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 z-[100] ${LESSON_SCENE}`}
-      initial={{ y: startY }}
-      animate={{ y: 0 }}
-      onAnimationComplete={(definition) => {
-        if (typeof definition === "object" && "y" in definition && definition.y === 0) onCovered();
-      }}
-      exit={{ opacity: 0 }}
-      transition={{ y: { duration: 1, delay: 0.1, ease: [0.55, 0, 0.1, 1] }, opacity: { duration: 0.25 } }}
+    <motion.section
+      aria-label="Preparing your lesson"
+      aria-live="polite"
+      className={`pointer-events-none fixed inset-0 z-[100] grid place-items-center px-6 py-8 text-neutral-800 max-tab:px-4 dark:text-night-ink ${LESSON_SCENE}`}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: COVER[phase] ?? 1 }}
+      transition={{ duration: phase === "clearing" ? 0.9 : 0.4, ease: "easeOut" }}
     >
-      {/* Same colour as the scene's flat top, so the crest and the sheet read as one surface. */}
-      <span
-        className="absolute inset-x-[-14%] bottom-full rounded-[50%_50%_0_0/100%_100%_0_0] border-t border-[#6f8cf0]/30 bg-[#fafaf8] shadow-[0_-18px_70px_rgba(111,140,240,0.3)] dark:bg-[#121214] dark:shadow-[0_-18px_70px_rgba(120,150,255,0.26)]"
-        style={{ height: CREST_PX }}
-      />
-    </motion.div>
+      <motion.div
+        className="grid w-full max-w-[520px] justify-items-center text-center"
+        variants={LINES}
+        initial="waiting"
+        animate={text}
+      >
+        <span data-devy-landing aria-hidden="true" className="mb-5 block h-[252px] w-[240px] max-tab:h-[210px] max-tab:w-[200px]" />
+        <motion.p variants={LINE} className="m-0 text-[13px] font-semibold tracking-[0.08em] text-ink-soft uppercase dark:text-[#b2b2b6]">
+          Preparing your lesson
+        </motion.p>
+        <motion.h1 variants={LINE} className="mt-3 mb-0 text-[clamp(28px,4vw,38px)] leading-[1.14] font-semibold">
+          {title}
+        </motion.h1>
+      </motion.div>
+    </motion.section>
   );
 }

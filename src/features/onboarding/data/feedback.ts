@@ -28,6 +28,13 @@ const roleInsights: Record<string, string> = {
   cloud: "Cloud roles keep digital products secure and available.",
 };
 
+const motivationEchoes: Record<string, string> = {
+  professional_developer: "A career in tech. That’s a strong reason to start.",
+  advance_career: "Moving your career forward. That’s a strong reason to start.",
+  build_things: "Building real things. That’s a strong reason to start.",
+  for_fun: "For the fun of it. That’s as good a reason as any.",
+};
+
 type Feedback = {
   message: (answer: string, labels: string[], values: unknown[]) => string;
   insight: string | ((branch: string | null) => string);
@@ -36,9 +43,10 @@ type Feedback = {
 // Short pauses acknowledge what the learner shared and add one useful spark
 // without changing their learning profile.
 export const breakPrompts: Record<QuestionId, Feedback> = {
+  // Says back what they chose, then what the next question is for.
   motivation: {
-    message: () => "That’s a strong reason to start.",
-    insight: "Clear goals make consistent practice easier.",
+    message: (_answer, _labels, values) => motivationEchoes[String(values[0])] ?? "That’s a strong reason to start.",
+    insight: "Next, pick the area you want to work in.",
   },
   branch: {
     message: (answer, _labels, values) =>

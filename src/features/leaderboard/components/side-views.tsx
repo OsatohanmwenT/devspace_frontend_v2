@@ -7,11 +7,11 @@ import { Avatar } from "~/components/ui/avatar";
 import { Button } from "~/components/ui/button";
 import { Drawer } from "~/components/ui/drawer";
 import { CoinIcon } from "~/components/ui/game-icon";
-import { BackLink } from "~/components/ui/nav-link";
+import { LeaderboardTabs } from "./leaderboard-tabs";
 import { saveH2hRival, type LeaderboardData } from "../api/leaderboard-api";
 import { HeadToHeadArena } from "./head-to-head-arena";
 
-export function HeadToHeadView({ data, onBack }: { data: LeaderboardData; onBack: () => void }) {
+export function HeadToHeadView({ data }: { data: LeaderboardData }) {
   const router = useRouter();
   const reducedMotion = useReducedMotion();
   const [rivalId, setRivalId] = useState(data.h2hRivalId);
@@ -31,7 +31,7 @@ export function HeadToHeadView({ data, onBack }: { data: LeaderboardData; onBack
 
   return (
     <main className="mx-auto grid w-[min(100%,904px)] gap-6 px-[22px] pt-8 pb-16 max-[900px]:px-[18px] max-tab:pt-6" aria-label="Head-to-head">
-      <div className="justify-self-start"><BackLink onClick={onBack}>Back to your league</BackLink></div>
+      <LeaderboardTabs view="h2h" />
       <section className="grid gap-5 rounded-3xl bg-white p-6 shadow-[0_1px_3px_rgba(20,20,20,0.06)] max-tab:p-4 dark:bg-[#1a1a1c] dark:shadow-none" aria-label="This week's matchup">
         <div className="flex items-center justify-between gap-3">
           <span className="text-[11px] font-semibold tracking-[.08em] text-ink-soft uppercase dark:text-night-soft">This week’s matchup</span>

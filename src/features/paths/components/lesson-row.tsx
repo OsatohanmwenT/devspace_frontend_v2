@@ -81,6 +81,8 @@ export function LessonRow({ lesson, index, selected, flight, onSelect, onStart }
   const locked = state === "locked";
   const label = STATE_LABELS[state];
   const flying = flight !== null;
+  // The rig flies until he reaches the intro scene, then lands there.
+  const airborne = flying && flight.phase !== "landed" && flight.phase !== "leaving";
 
   useEffect(() => {
     if (!riveReady) return;
@@ -96,7 +98,7 @@ export function LessonRow({ lesson, index, selected, flight, onSelect, onStart }
       <DevyFlyer flight={flight}>
         <DevyRive
           clip="complete-flow"
-          flying={flying}
+          flying={airborne}
           // The rig's "particles" state is the airborne loop.
           onStateChange={(states) => states.includes("particles") && flight?.onAirborne()}
           onReady={() => setRiveReady(true)}
@@ -122,7 +124,7 @@ export function LessonRow({ lesson, index, selected, flight, onSelect, onStart }
       data-current-lesson={current || undefined}
       // While Devy is in flight the row stops being its own layer, so the launch scene covers the tile's
       // label and glow and only the flying canvas (see DevyFlyer) stays above it.
-      className={`relative flex min-h-[148px] w-full ${flying ? "" : "z-1"} justify-center`}
+      className={`relative flex w-full ${current ? "min-h-[148px]" : "min-h-[124px]"} ${flying ? "" : "z-1"} justify-center`}
     >
       {current ? (
         <div className={`flex min-h-[148px] w-[min(100%,320px)] items-center px-2 ${WIND[index % WIND.length]}`}>
@@ -154,7 +156,7 @@ export function LessonRow({ lesson, index, selected, flight, onSelect, onStart }
         <button
           type="button"
           data-cuelume-toggle
-          className={`focus-ring group flex min-h-[148px] w-[min(100%,278px)] items-center rounded-[18px] px-2 text-left disabled:cursor-not-allowed ${WIND[index % WIND.length]}`}
+          className={`focus-ring group flex h-[124px] w-[min(100%,278px)] items-center rounded-[18px] px-2 text-left disabled:cursor-not-allowed ${WIND[index % WIND.length]}`}
           disabled={locked}
           aria-pressed={locked ? undefined : selected}
           aria-label={ariaLabel}

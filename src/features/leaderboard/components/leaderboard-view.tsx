@@ -1,18 +1,15 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { PageIntroStages, type IntroStage } from "~/components/ui/page-intro-stages";
 import { useLoad } from "~/hooks/use-load";
 import { getLeaderboard, markLeaderboardIntroSeen, type LeaderboardData } from "../api/leaderboard-api";
+import type { LeaderboardTab } from "./leaderboard-tabs";
 import { OfficialBoard } from "./official-board";
 import { HeadToHeadView } from "./side-views";
 import { PrivateLeaguesView } from "./private-leagues-view";
 
-type View = "official" | "h2h" | "private";
-
-// Each view has a page of its own, so it can be linked to and the back button works.
-const ROUTES: Record<View, string> = { official: "/leaderboard", h2h: "/leaderboard/head-to-head", private: "/leaderboard/private" };
+type View = LeaderboardTab;
 
 const INTROS: Record<View, { id: string; stages: IntroStage[]; action: string; label: string }> = {
   official: {
@@ -48,7 +45,6 @@ const INTROS: Record<View, { id: string; stages: IntroStage[]; action: string; l
 };
 
 function LeaderboardContent({ data, view }: { data: LeaderboardData; view: View }) {
-  const router = useRouter();
   const [seen, setSeen] = useState(data.seen);
   const intro = INTROS[view];
 
@@ -65,9 +61,9 @@ function LeaderboardContent({ data, view }: { data: LeaderboardData; view: View 
       />
     );
   }
-  if (view === "h2h") return <HeadToHeadView data={data} onBack={() => router.push(ROUTES.official)} />;
-  if (view === "private") return <PrivateLeaguesView onBack={() => router.push(ROUTES.official)} />;
-  return <OfficialBoard data={data} onOpenView={(next) => router.push(ROUTES[next])} />;
+  if (view === "h2h") return <HeadToHeadView data={data} />;
+  if (view === "private") return <PrivateLeaguesView />;
+  return <OfficialBoard data={data} />;
 }
 
 const REFRESH_MS = 60 * 1000;

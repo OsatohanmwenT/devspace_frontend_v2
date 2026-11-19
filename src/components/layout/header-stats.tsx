@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
 import { SirenIcon } from "~/components/ui/icons";
 import { useDismiss } from "~/hooks/use-dismiss";
-import { useToast } from "~/providers/toast-provider";
 import type { ProgressSummary } from "~/types/progress";
 import { AnimatedBoltIcon, AnimatedGemIcon } from "./animated-stat-icons";
-import { StreakJourneyDrawer } from "./streak-journey-drawer";
+import { StreakPopover } from "./streak-popover";
 import { XpPopover } from "./xp-popover";
 
 // 1250 becomes "1.2k", 12500 "13k": keeps the number a steady width.
@@ -29,54 +29,56 @@ export function HeaderStats({ summary }: { summary: ProgressSummary }) {
   const { xp, dailyXp, xpGoal, streakDays, streakAtRisk } = summary;
   const [streakOpen, setStreakOpen] = useState(false);
   const [xpOpen, setXpOpen] = useState(false);
+  const streakRef = useRef<HTMLDivElement>(null);
   const xpRef = useRef<HTMLDivElement>(null);
-  const toast = useToast();
-  const closeStreak = useCallback(() => setStreakOpen(false), []);
+  const router = useRouter();
+  useDismiss(streakOpen, () => setStreakOpen(false), streakRef);
   useDismiss(xpOpen, () => setXpOpen(false), xpRef);
 
   return (
     <>
-      <button
-        type="button"
-        data-cuelume-toggle
-        className={`${CHIP} focus-ring cursor-pointer transition-colors ${streakAtRisk ? CHIP_AT_RISK : CHIP_IDLE}`}
-        onClick={() => {
-          setXpOpen(false);
-          setStreakOpen(true);
-        }}
-        aria-haspopup="dialog"
-        aria-expanded={streakOpen}
-        aria-controls="streak-journey-dialog"
-        aria-label={
-          streakAtRisk
-            ? `${streakDays} day streak. Activity required today.`
-            : `${streakDays} day streak`
-        }
-      >
-        {streakAtRisk ? (
-          <SirenIcon className="size-4 max-tab:size-[18px]" />
-        ) : (
-          <AnimatedBoltIcon className="size-4 text-amber-500 max-tab:size-[18px]" />
-        )}
-        <span aria-hidden="true">{streakDays}</span>
-        {streakAtRisk && (
-          <span
-            className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-white bg-red-400 motion-safe:animate-pulse dark:border-night"
-            aria-hidden="true"
+      <div className="relative" ref={streakRef}>
+        <button
+          type="button"
+          data-cuelume-toggle
+          className={`${CHIP} focus-ring cursor-pointer transition-colors ${streakAtRisk ? CHIP_AT_RISK : CHIP_IDLE}`}
+          onClick={() => {
+            setXpOpen(false);
+            setStreakOpen((open) => !open);
+          }}
+          aria-haspopup="dialog"
+          aria-expanded={streakOpen}
+          aria-controls="streak-popover"
+          aria-label={
+            streakAtRisk
+              ? `${streakDays} day streak. Activity required today.`
+              : `${streakDays} day streak`
+          }
+        >
+          {streakAtRisk ? (
+            <SirenIcon className="size-4 max-tab:size-[18px]" />
+          ) : (
+            <AnimatedBoltIcon className="size-4 text-amber-500 max-tab:size-[18px]" />
+          )}
+          <span aria-hidden="true">{streakDays}</span>
+          {streakAtRisk && (
+            <span
+              className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-white bg-red-400 motion-safe:animate-pulse dark:border-night"
+              aria-hidden="true"
+            />
+          )}
+        </button>
+
+        {streakOpen && (
+          <StreakPopover
+            summary={summary}
+            onKeepStreak={() => {
+              setStreakOpen(false);
+              router.push("/paths");
+            }}
           />
         )}
-      </button>
-
-      {streakOpen && (
-        <StreakJourneyDrawer
-          summary={summary}
-          onClose={closeStreak}
-          onKeepStreak={() => {
-            closeStreak();
-            toast("Lessons are coming soon");
-          }}
-        />
-      )}
+      </div>
 
       <div className="relative" ref={xpRef}>
         <button
@@ -86,7 +88,10 @@ export function HeaderStats({ summary }: { summary: ProgressSummary }) {
               ? "text-blue-600 tab:border-blue-400 tab:text-neutral-800 dark:text-blue-400 tab:dark:text-night-ink"
               : "text-neutral-900 tab:border-neutral-200 tab:text-ink-soft tab:hover:border-ink-soft dark:text-night-ink tab:dark:border-night-line tab:dark:text-night-soft tab:dark:hover:border-night-soft"
           } tab:bg-white tab:dark:bg-neutral-800`}
-          onClick={() => setXpOpen((open) => !open)}
+          onClick={() => {
+            setStreakOpen(false);
+            setXpOpen((open) => !open);
+          }}
           aria-haspopup="dialog"
           aria-expanded={xpOpen}
         >
@@ -94,7 +99,7 @@ export function HeaderStats({ summary }: { summary: ProgressSummary }) {
           <span aria-hidden="true">{formatCompact(xp)}</span>
           <span className="sr-only">{xp} XP</span>
         </button>
-        {xpOpen && <XpPopover earnedToday={dailyXp} xpGoal={xpGoal} />}
+        {xpOpen && <XpPopover totalXp={xp} earnedToday={dailyXp} xpGoal={xpGoal} />}
       </div>
     </>
   );

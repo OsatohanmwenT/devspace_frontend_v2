@@ -3,7 +3,8 @@
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { DevyLottie } from "~/components/devy";
-import { useTypewriter } from "../hooks/use-typewriter";
+import { SWAP, WORD } from "../lib/motion-presets";
+import { WordReveal } from "./word-reveal";
 
 type BreakScreenProps = {
   message: string;
@@ -12,56 +13,64 @@ type BreakScreenProps = {
   snippet?: ReactNode;
 };
 
-// A short pause after a question: Devy says one line, then adds a spark. Mount
-// it fresh (via `key`) for each break so the line types out again.
+// When the bubble starts to arrive, and when its first word does.
+const BUBBLE_AT = 0.16;
+const WORDS_AT = 0.3;
+
+// A short pause after a question: Devy answers what the learner just said in
+// one bubble, a line and a follow-up. It arrives calmly and in one piece (Devy
+// rises, the bubble opens from his side, the words follow) so the line can be
+// read at once instead of waited for. Mount it fresh (via `key`) for each break.
 export function BreakScreen({ message, insight, snippet }: BreakScreenProps) {
-  const typed = useTypewriter(message);
-  const isTyping = typed.length < message.length;
+  // The follow-up comes in once the line above it has finished arriving.
+  const insightAt = WORDS_AT + message.split(" ").length * WORD.stagger + 0.12;
 
   return (
-    <div className="grid w-full max-w-[560px] justify-items-center gap-4">
-      <div className="flex w-full items-end justify-center gap-3">
+    <div className="grid w-full max-w-[560px] justify-items-center gap-5">
+      <div className="flex w-full items-start justify-center gap-4 max-[480px]:gap-2.5">
         {!snippet && (
-          // Devy pops in with an overshoot, the bubble follows a beat behind
-          // with its own: the second bounce reads as "he just said something".
           <motion.div
-            className="relative flex-none"
-            initial={{ opacity: 0, scale: 0.5, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.34, 1.9, 0.64, 1] }}
+            className="flex-none"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.36, ease: SWAP.ease }}
           >
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 -z-10 rounded-full bg-blue-600/15 blur-2xl motion-safe:animate-thought-glow dark:bg-blue-400/25"
-            />
-            <DevyLottie clip="thinking" className="relative h-24 w-24" />
+            <DevyLottie clip="listening" className="size-36 max-[480px]:size-28" />
           </motion.div>
         )}
         <motion.div
-          className={`relative max-w-[320px] rounded-2xl rounded-bl-md border border-neutral-200 bg-white px-4 py-3 text-left text-[17px] leading-[1.4] font-medium shadow-md dark:border-neutral-700 dark:bg-neutral-900 ${isTyping ? "" : "motion-safe:animate-bubble-pop"}`}
-          initial={{ opacity: 0, scale: 0.8, x: -12 }}
-          animate={{ opacity: 1, scale: 1, x: 0 }}
-          transition={{ duration: 0.4, ease: [0.34, 2.2, 0.64, 1], delay: snippet ? 0 : 0.28 }}
+          // Level with his head, and opening out from the corner nearest him.
+          className={`relative grid max-w-[320px] gap-1 rounded-2xl border border-neutral-200 bg-white px-4 py-3 text-left shadow-[0_4px_14px_rgba(20,20,20,0.06)] dark:border-neutral-700 dark:bg-neutral-900 dark:shadow-none ${
+            snippet ? "origin-center" : "mt-5 origin-left"
+          }`}
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.3, ease: SWAP.ease, delay: snippet ? 0 : BUBBLE_AT }}
           role="status"
         >
-          {/* The screen-reader text is whole; the visible text types out. */}
-          <span className="sr-only">{message}</span>
-          <span aria-hidden="true">
-            {typed}
-            {isTyping && (
-              <span className="ml-0.5 inline-block h-[1em] w-0.5 bg-current align-[-0.15em] motion-safe:animate-caret-blink" />
-            )}
-          </span>
+          {!snippet && (
+            // The bubble's tail, pointing back at Devy.
+            <span
+              aria-hidden="true"
+              className="absolute top-5 -left-[7px] size-3 rotate-45 border-b border-l border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900"
+            />
+          )}
+          <p className="m-0 text-[17px] leading-[1.4] font-semibold text-neutral-800 dark:text-night-ink">
+            <WordReveal text={message} delay={snippet ? 0.1 : WORDS_AT} />
+          </p>
+          {insight && (
+            <motion.p
+              className="text-muted m-0 text-sm leading-normal"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, ease: SWAP.ease, delay: snippet ? 0.4 : insightAt }}
+            >
+              {insight}
+            </motion.p>
+          )}
         </motion.div>
       </div>
       {snippet && <div className="w-full">{snippet}</div>}
-      {insight && (
-        <p
-          className={`text-muted m-0 max-w-[60ch] text-center text-[15px] leading-normal transition-[opacity,transform] duration-300 ease-out ${isTyping ? "translate-y-1.5 opacity-0" : "translate-y-0 opacity-100"}`}
-        >
-          {insight}
-        </p>
-      )}
     </div>
   );
 }

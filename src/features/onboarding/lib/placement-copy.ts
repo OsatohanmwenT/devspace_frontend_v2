@@ -38,8 +38,7 @@ export function explainPlacement(answers: Answers, placement: Option | null, rol
 
   return {
     rungSummary,
-    tail: skipsAhead
-      ? `so we’d skip the very beginning and start you at ${placement.label}.`
-      : `so we’ll start you right at the beginning, with ${placement.label}.`,
+    // The heading already names the stage, so the reason does not repeat it.
+    tail: skipsAhead ? "so you can skip the very beginning." : "so we’ll start right at the beginning.",
   };
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "~/components/ui/button";
@@ -141,7 +140,7 @@ function PathDetail({ data }: { data: PathDetailData }) {
         />
       )}
       {listening && audioLesson && <LessonAudioDialog lesson={audioLesson} onClose={() => setListening(false)} />}
-      <AnimatePresence>{launch.flight && launch.flight.phase !== "liftoff" && <LaunchScene key="launch-scene" onCovered={launch.flight.onCovered} />}</AnimatePresence>
+      {launch.flight && launch.flight.phase !== "liftoff" && <LaunchScene phase={launch.flight.phase} title={currentLesson.title} />}
     </main>
   );
 }

@@ -3,15 +3,18 @@
 import { useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { announceArrival, clearArrival } from "~/features/lesson";
 import { useToast } from "~/providers/toast-provider";
 import { startPath } from "../api/paths-api";
 
 // Devy's trip from the roadmap to the lesson, in order:
 // - liftoff: the rig crouches on the launchpad and takes off in place.
-// - away: Devy streaks off the top of the screen while the lesson scene rises.
-// Once he is out of view the lesson opens, and its own loading screen brings
-// him down into the same scene.
-export type LaunchPhase = "liftoff" | "away";
+// - clearing: he is in the air; the roadmap dims while the pad drops away.
+// - glide: he crosses to the middle of the lesson's intro scene as it fades in.
+// - landed: he settles there and the lesson's name arrives under him.
+// - leaving: the intro clears and the lesson opens.
+// He never leaves the screen, so the intro is one continuous beat.
+export type LaunchPhase = "liftoff" | "clearing" | "glide" | "landed" | "leaving";
 
 export type LaunchBox = { left: number; top: number; width: number; height: number };
 
@@ -21,19 +24,21 @@ export type LaunchFlight = {
   box: LaunchBox;
   // The rig reports it has left the pad.
   onAirborne: () => void;
-  // Devy has flown out of view.
-  onGone: () => void;
-  // The rising intro backdrop has covered the roadmap.
-  onCovered: () => void;
+  // Devy has reached his spot in the intro scene.
+  onLanded: () => void;
 };
 
-// The rig's own take-off starts the flight: it reports "airborne" as Devy
-// leaves the pad, but the pad is part of the same canvas and takes about this
-// long to fall out of frame. Leaving any sooner would carry it along.
+// The rig reports "airborne" as Devy leaves the pad, but the pad is part of
+// the same canvas and takes about this long to fall out of frame. Gliding any
+// sooner would carry it along.
 // If the rig never reports in (a renamed state, a slow device), leave anyway
 // so the learner is not stuck.
 const CLEAR_OF_PAD_MS = 900;
 const AIRBORNE_FALLBACK_MS = 4000;
+// How long the lesson's name is held on screen, then how long the intro takes
+// to clear before the lesson opens.
+const HOLD_MS = 1500;
+const CLEAR_INTRO_MS = 260;
 
 // Starting a lesson is the one way to choose a path: if it is not the active
 // path it becomes it, and a toast offers an Undo in case the learner was only
@@ -47,8 +52,6 @@ export function useLessonLaunch(pathId: string, pathTitle: string, initialActive
   const [flightState, setFlightState] = useState<{ phase: LaunchPhase; box: LaunchBox } | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const launching = useRef(false);
-  const airborne = useRef(false);
-  const arrival = useRef({ gone: false, covered: false, opened: false });
   const lesson = useRef("");
 
   // Next keeps this page alive when the learner moves on to the lesson and
@@ -60,53 +63,50 @@ export function useLessonLaunch(pathId: string, pathTitle: string, initialActive
       window.clearTimeout(timer.current);
       setFlightState(null);
       launching.current = false;
-      airborne.current = false;
-      arrival.current = { gone: false, covered: false, opened: false };
     },
     [],
   );
 
-  // The scene stays up until the lesson's own loading screen takes over.
   const open = (lessonId: string) => router.push(`/lesson/${lessonId}`);
 
   const advance = (from: LaunchPhase, to: LaunchPhase) =>
     setFlightState((state) => (state?.phase === from ? { ...state, phase: to } : state));
 
-  const leave = () => {
-    // Also close the airborne gate when the fallback starts the climb. A late
-    // Rive event must not schedule another pad delay after departure.
-    airborne.current = true;
-    advance("liftoff", "away");
+  const after = (ms: number, step: () => void) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(step, ms);
+  };
+
+  const glide = () => {
+    // Covers both ways out of the pad: the rig's report and the fallback.
+    advance("liftoff", "glide");
+    advance("clearing", "glide");
   };
 
   const onAirborne = () => {
-    if (!launching.current || airborne.current) return;
-    airborne.current = true;
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(leave, CLEAR_OF_PAD_MS);
+    // The rig stays in its airborne state all flight; only the first report counts.
+    if (flightState?.phase !== "liftoff") return;
+    advance("liftoff", "clearing");
+    after(CLEAR_OF_PAD_MS, glide);
   };
 
-  const finish = () => {
-    if (!launching.current || !arrival.current.gone || !arrival.current.covered || arrival.current.opened) return;
-    arrival.current.opened = true;
-    window.clearTimeout(timer.current);
-    open(lesson.current);
-  };
-
-  const onGone = () => {
-    arrival.current.gone = true;
-    finish();
-  };
-
-  const onCovered = () => {
-    arrival.current.covered = true;
-    finish();
+  const onLanded = () => {
+    advance("glide", "landed");
+    after(HOLD_MS, () => {
+      advance("landed", "leaving");
+      // The intro scene stays up, empty, until the lesson takes over.
+      after(CLEAR_INTRO_MS, () => {
+        announceArrival(lesson.current);
+        open(lesson.current);
+      });
+    });
   };
 
   const start = async (lessonId: string) => {
     if (launching.current) return;
     launching.current = true;
     lesson.current = lessonId;
+    clearArrival();
     router.prefetch(`/lesson/${lessonId}`);
     setStartedIds((ids) => (ids.includes(lessonId) ? ids : [...ids, lessonId]));
 
@@ -133,10 +133,10 @@ export function useLessonLaunch(pathId: string, pathTitle: string, initialActive
     if (reducedMotion || !onScreen || !mascot || lessonId !== currentLessonId) return open(lessonId);
 
     setFlightState({ phase: "liftoff", box: { left: mascot.left, top: mascot.top, width: mascot.width, height: mascot.height } });
-    timer.current = window.setTimeout(leave, AIRBORNE_FALLBACK_MS);
+    after(AIRBORNE_FALLBACK_MS, glide);
   };
 
-  const flight: LaunchFlight | null = flightState && { ...flightState, onAirborne, onGone, onCovered };
+  const flight: LaunchFlight | null = flightState && { ...flightState, onAirborne, onLanded };
 
   return { activePathId, startedIds, flight, start };
 }

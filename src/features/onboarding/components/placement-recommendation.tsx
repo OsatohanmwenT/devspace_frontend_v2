@@ -10,7 +10,6 @@ import type { Option } from "../types";
 
 type PlacementRecommendationProps = {
   placement: Option;
-  roleLabel: string;
   explanation: { rungSummary: string; tail: string } | null;
   onStartLearning: () => void;
   onReviewRoute: () => void;
@@ -23,13 +22,11 @@ const TEXT_BUTTON =
 const MENU_ITEM =
   "focus-ring min-h-11 rounded-xl px-3.5 text-left text-sm font-medium hover:bg-neutral-100 dark:hover:bg-neutral-800";
 
-// Kept deliberately small: one recommendation, one reason, one decisive action.
-// The corrections (test my level / pick a different stage / change career)
-// still exist, but tucked behind "This doesn’t feel right" rather than sitting
-// next to the primary action asking to be second-guessed.
+// Kept deliberately small: one recommendation, one reason, one decisive action,
+// and one plain link saying the start can be changed. The ways to change it
+// (test my level / pick a different stage / change career) open under that link.
 export function PlacementRecommendation({
   placement,
-  roleLabel,
   explanation,
   onStartLearning,
   onReviewRoute,
@@ -64,33 +61,23 @@ export function PlacementRecommendation({
           ? `${explanation.rungSummary}, ${explanation.tail}`
           : "Based on your experience, this is the best place to begin."}
       </p>
-      <p data-build data-build-order="4" className="text-muted m-0 mt-0.5 text-[13px] font-medium">
-        {roleLabel} · {placement.label}
-      </p>
-
-      <span data-build data-build-order="6" className="w-full">
+      <span data-build data-build-order="4" className="w-full">
         <Button className="mt-3 min-h-[52px] w-full text-[15px] font-semibold" onClick={onStartLearning}>
           Start learning →
         </Button>
       </span>
 
-      <div
+      {/* Says outright that the start can be changed; the ways to do it open underneath. */}
+      <button
+        type="button"
         data-build
-        data-build-order="7"
-        className="mt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-1"
+        data-build-order="5"
+        className={`mt-1 ${TEXT_BUTTON}`}
+        onClick={() => setShowOptions((current) => !current)}
+        aria-expanded={showOptions}
       >
-        <button type="button" className={TEXT_BUTTON} onClick={onReviewRoute}>
-          Review your full route
-        </button>
-        <button
-          type="button"
-          className={TEXT_BUTTON}
-          onClick={() => setShowOptions((current) => !current)}
-          aria-expanded={showOptions}
-        >
-          This doesn’t feel right
-        </button>
-      </div>
+        Change my starting point
+      </button>
 
       <AnimatePresence initial={false}>
         {showOptions && (
@@ -106,7 +93,7 @@ export function PlacementRecommendation({
                 Test my level
               </button>
               <button type="button" className={MENU_ITEM} onClick={onReviewRoute}>
-                Choose a different starting point
+                Pick a different stage
               </button>
               <button type="button" className={MENU_ITEM} onClick={onChangeCareer}>
                 Change career

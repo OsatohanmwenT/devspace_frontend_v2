@@ -47,9 +47,7 @@
     devy-idle 4.8s 700ms ease-in-out infinite;
   --animate-devy-breathe: devy-breathe 2.2s ease-in-out infinite;
   --animate-thinking-dot: thinking-dot 900ms ease-in-out infinite;
-  --animate-caret-blink: caret-blink 0.9s steps(1) infinite;
   --animate-thought-glow: thought-glow 2.6s ease-in-out infinite;
-  --animate-bubble-pop: bubble-pop 280ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
   --animate-select-pop: select-pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
   --animate-orbit-travel: orbit-travel 18s ease-in-out infinite;
   --animate-msg-in: msg-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -62,11 +60,12 @@
   --animate-options-nudge: options-nudge 3.6s 500ms ease-in-out infinite;
   --animate-speech-in: speech-in 320ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
   --animate-speech-text-in: speech-text-in 180ms ease-out both;
-  --animate-loader-beam: loader-beam 1500ms 300ms ease-out forwards;
+  --animate-rise-in: rise-in 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-scene-out: scene-out 400ms ease-out forwards;
+  --animate-token-lift: token-lift 140ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   --animate-card-float: card-float 3.2s ease-in-out var(--idle-delay, 1.8s) infinite;
   --animate-sheen: sheen 4.5s ease-in-out var(--idle-delay, 1.8s) infinite;
   --animate-bolt-charge: bolt-charge 1.8s ease-in-out infinite;
-  --animate-loader-devy: loader-devy 1300ms cubic-bezier(0.16, 0.7, 0.3, 1) both;
 
   @keyframes devy-celebrate-in {
     0% { transform: scale(0.72) rotate(-8deg); opacity: 0; }
@@ -126,20 +125,9 @@
     50% { transform: translateY(-4px); opacity: 1; }
   }
 
-  @keyframes caret-blink {
-    0%, 49% { opacity: 1; }
-    50%, 100% { opacity: 0; }
-  }
-
   @keyframes thought-glow {
     0%, 100% { opacity: 0.45; transform: scale(1.25); }
     50% { opacity: 0.8; transform: scale(1.5); }
-  }
-
-  @keyframes bubble-pop {
-    0% { transform: scale(1); }
-    45% { transform: scale(1.045); }
-    100% { transform: scale(1); }
   }
 
   @keyframes select-pop {
@@ -207,7 +195,18 @@
     from { opacity: 0; transform: translateY(4px); }
   }
 
-  @keyframes loader-beam {
+  /* Text and content arriving on a screen: a short rise, no bounce. */
+  @keyframes rise-in {
+    from { opacity: 0; transform: translateY(12px); }
+  }
+
+  /* An answer option leaving the page as it is picked up. */
+  @keyframes token-lift {
+    from { scale: 1; }
+  }
+
+  /* The lesson's intro backdrop lifting off the lesson underneath. */
+  @keyframes scene-out {
     to { opacity: 0; }
   }
 
@@ -225,13 +224,6 @@
     50% { transform: scale(1.04) rotate(-2deg); filter: brightness(1.12) drop-shadow(0 0 14px rgb(255 214 0 / 0.55)); }
   }
 
-  /* Devy's flight continues from the path page: he arrives from above the
-     screen, fast then slowing, and settles into the scene. */
-  @keyframes loader-devy {
-    from { transform: translateY(-100vh) scale(1.45) rotate(-9deg); }
-    72% { transform: translateY(10px) scale(0.98) rotate(2deg); }
-    to { transform: translateY(0) scale(1) rotate(0deg); }
-  }
 }
 
 /* A slim scrollbar everywhere. In the base layer so a utility such as
@@ -246,3 +238,4 @@
     scrollbar-color: rgb(255 255 255 / 0.22) transparent;
   }
 }
+

@@ -131,7 +131,6 @@ export function OnboardingFlow({ onComplete }: { onComplete: (profile: Profile) 
             {screen === "placement" && flow.placement && (
               <PlacementRecommendation
                 placement={flow.placement}
-                roleLabel={roleLabel}
                 explanation={explainPlacement(answers, flow.placement, roleLabel)}
                 onStartLearning={() => flow.acceptPlacement(String(flow.placement?.value))}
                 onReviewRoute={flow.reviewRoute}
