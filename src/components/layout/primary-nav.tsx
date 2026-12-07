@@ -20,7 +20,6 @@ export function PrimaryNav() {
             <Link
               key={href}
               href={href}
-              data-cuelume-toggle
               aria-label={mobileLabel}
               aria-current={active ? "page" : undefined}
               className={`focus-ring relative flex h-16 items-center px-1.5 transition-colors min-[380px]:px-2.5 ${
@@ -48,8 +47,6 @@ export function PrimaryNav() {
             <Link
               key={href}
               href={href}
-              data-cuelume-hover="tick"
-              data-cuelume-toggle
               aria-current={active ? "page" : undefined}
               className={`focus-ring relative flex h-16 items-center px-0.5 text-sm font-medium after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:content-[''] ${
                 active

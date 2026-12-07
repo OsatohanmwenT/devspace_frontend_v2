@@ -1,9 +1,9 @@
 "use client";
 
+import { PageNotice } from "~/components/ui/page-notice";
+
 import { AnimatePresence } from "motion/react";
-import Link from "next/link";
 import { useRef, useState } from "react";
-import { Button } from "~/components/ui/button";
 import { useBreakpoint } from "~/hooks/use-breakpoint";
 import { useLoad } from "~/hooks/use-load";
 import type { HomeData } from "~/types/home";
@@ -14,8 +14,8 @@ import { buildSuggestions } from "../lib/compose-suggestions";
 import { ComposeStage } from "./compose-stage";
 import { HomeCarousel } from "./home-carousel";
 import { HomeDesktop } from "./home-desktop";
-import { HomeNotice } from "./home-notice";
 import { PromptBar } from "./prompt-bar";
+import { PageLoader } from "~/components/ui/spinner";
 
 function HomeContent({ data }: { data: HomeData }) {
   const breakpoint = useBreakpoint();
@@ -75,24 +75,9 @@ function HomeContent({ data }: { data: HomeData }) {
 export function HomeView() {
   const home = useLoad(getHome);
 
-  if (home.status === "error") {
-    return (
-      <HomeNotice title="We can’t reach DevSpace right now" text="Check your connection and try again.">
-        <Button className="mt-2 min-h-11 px-6" onClick={() => window.location.reload()}>
-          Try again
-        </Button>
-      </HomeNotice>
-    );
-  }
-  if (home.status !== "ready" || !home.data) return null;
-  if (!home.data.courses[0]) {
-    return (
-      <HomeNotice title="No path yet" text="Pick a path to start learning.">
-        <Link href="/paths" className="mt-2">
-          <Button className="min-h-11 px-6">Explore paths</Button>
-        </Link>
-      </HomeNotice>
-    );
-  }
+  if (home.status === "loading") return <PageLoader />;
+  if (home.status === "error") return <PageNotice title="Your home page didn’t load" retry={home.retry} />;
+  if (!home.data) return <PageNotice title="Let’s get you set up" text="Sign in or create a profile to see your progress." href="/welcome" action="Get started" />;
+  if (!home.data.courses.length) return <PageNotice title="What would you like to learn?" text="Choose a path to see your first lesson here." href="/paths" action="Explore paths" />;
   return <HomeContent data={home.data} />;
 }

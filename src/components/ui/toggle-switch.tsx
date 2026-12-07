@@ -3,7 +3,6 @@ export function ToggleSwitch({ checked, onChange, label }: { checked: boolean; o
   return (
     <button
       type="button"
-      data-cuelume-toggle
       role="switch"
       aria-checked={checked}
       className={`focus-ring relative h-6 w-11 flex-none rounded-full transition-colors ${checked ? "bg-[#6699ec]" : "bg-[#d4d4d4] dark:bg-night-line"}`}

@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { Button } from "~/components/ui/button";
 import { useLoad } from "~/hooks/use-load";
 import { getProfile } from "../api/profile-api";
+import { PageLoader } from "~/components/ui/spinner";
 
 // The app's front door: a learner with no profile goes to onboarding, anyone
 // else goes home. If the backend can't be asked, say so instead of guessing.
@@ -16,7 +17,7 @@ export function EntryRedirect() {
     if (profile.status === "ready") router.replace(profile.data ? "/home" : "/onboarding");
   }, [profile, router]);
 
-  if (profile.status !== "error") return null;
+  if (profile.status !== "error") return <PageLoader />;
 
   return (
     <main className="grid min-h-dvh place-items-center px-6 text-center">

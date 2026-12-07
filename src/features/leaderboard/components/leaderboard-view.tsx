@@ -1,5 +1,7 @@
 "use client";
 
+import { PageNotice } from "~/components/ui/page-notice";
+
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -8,6 +10,7 @@ import { getSeenIntroductions, markLeaderboardIntroSeen } from "../api/leaderboa
 import { OfficialBoard } from "./official-board";
 import { PrivateLeaguesView } from "./private-leagues-view";
 import { HeadToHeadView } from "./side-views";
+import { PageLoader } from "~/components/ui/spinner";
 
 type View = "official" | "h2h" | "private";
 
@@ -73,6 +76,7 @@ function LeaderboardContent({ initialSeen, view }: { initialSeen: Record<string,
 export function LeaderboardView({ view = "official" }: { view?: View }) {
   const seen = useQuery({ queryKey: ["leaderboard-introductions"], queryFn: getSeenIntroductions, staleTime: Infinity });
 
-  if (!seen.data) return <main className="min-h-dvh" aria-busy="true" />;
+  if (!seen.data && seen.isError) return <PageNotice title="We couldn’t open the leaderboard" retry={() => seen.refetch()} />;
+  if (!seen.data) return <PageLoader />;
   return <LeaderboardContent initialSeen={seen.data} view={view} />;
 }

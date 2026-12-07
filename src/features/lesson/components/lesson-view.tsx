@@ -16,7 +16,7 @@ import { speakText, speechSupported } from "../lib/narration";
 import { STREAK_THRESHOLD, useLessonSession } from "../hooks/use-lesson-session";
 import { ARTICLE_LINES, getDevyLine, getStreakLine } from "../lib/devy-lines";
 import { buildLessonFlow, serverStepId } from "../lib/lesson-flow";
-import { isFillQuestion } from "../lib/question-state";
+import { emptyAnswer } from "../lib/question-state";
 import { ConceptTransition } from "./concept-transition";
 import { LessonArticle } from "./lesson-article";
 import { NarrationControl } from "./narration-control";
@@ -161,11 +161,16 @@ function LessonScreen({ lesson, resumeStepId, play, xp, profile }: PlayableLesso
 
   // The server grades the answer; this only reacts to its verdict.
   const checkQuestion = async () => {
-    if (busy || step.kind !== "activity" || step.type !== "question" || typeof question.answer !== "number") return;
+    if (busy || step.kind !== "activity" || step.type !== "question" || !question.canCheck) return;
     setBusy(true);
     try {
-      const correct = await play.grade(step.question.id, question.answer);
-      if (question.recordVerdict(correct) === "retry") {
+      const correct = await play.grade(step.question.id, question.answer ?? emptyAnswer(step.question));
+      const outcome = question.recordVerdict(correct);
+      if (outcome === "pending") {
+        sayLine(step.question.type === "proof" ? "Sent! A reviewer will take a look." : "Still working that out. Check again in a moment.");
+        return;
+      }
+      if (outcome === "retry") {
         flash("error");
         playSound("error");
         sayLine(getDevyLine("retry"), true);
@@ -231,7 +236,7 @@ function LessonScreen({ lesson, resumeStepId, play, xp, profile }: PlayableLesso
             : isQuestion
               ? question.checked
                 ? { label: "Continue", onClick: goNext, disabled: busy }
-                : { label: question.attempts > 0 ? "Try again" : "Check", onClick: checkQuestion, disabled: !question.canCheck || busy }
+                : { label: question.pending ? "Check again" : question.attempts > 0 ? "Try again" : "Check", onClick: checkQuestion, disabled: !question.canCheck || busy }
               : { label: audioDone ? nextLabel : "Continue", onClick: goNext, disabled: busy };
 
   // Ctrl/Cmd+Enter drives the primary action; number keys pick an option.
@@ -250,7 +255,7 @@ function LessonScreen({ lesson, resumeStepId, play, xp, profile }: PlayableLesso
         }
         return;
       }
-      if (!isQuestion || question.checked || isFillQuestion(step.question)) return;
+      if (!isQuestion || question.checked || step.question.type !== "multiple-choice") return;
       const digit = Number(event.key);
       if (Number.isInteger(digit) && digit >= 1 && digit <= step.question.options.length) {
         event.preventDefault();
@@ -306,10 +311,10 @@ function LessonScreen({ lesson, resumeStepId, play, xp, profile }: PlayableLesso
       )}
 
       <main className={`min-h-0 min-w-0 animate-rise-in overflow-auto [animation-delay:120ms] motion-reduce:animate-none transition-[margin-left] duration-[180ms] ease-in-out ${devyPanelOpen ? "ml-[var(--devy-panel-width)] max-[720px]:mt-[min(42vh,340px)] max-[720px]:ml-0" : ""}`}>
-        {step.kind === "activity" && step.type === "article" && <LessonArticle article={step.content} lessonTitle={lesson.title} />}
+        {step.kind === "activity" && step.type === "article" && <LessonArticle article={step.content} lessonTitle={lesson.title} assetPath={lesson.assetPath} />}
         {step.kind === "activity" && step.type === "question" && (
           <div className="mx-auto grid min-h-full w-[min(100%,760px)] place-items-center px-7 py-10 max-[720px]:px-5 max-[720px]:py-6">
-            <LessonQuestion key={step.id} question={step.question} answer={question.answer} checked={question.checked} retrying={question.retrying} onAnswer={question.setAnswer} onAskDevy={openDevy} />
+            <LessonQuestion key={step.id} question={step.question} answer={question.answer} checked={question.checked} retrying={question.retrying} pending={question.pending} assetPath={lesson.assetPath} onAnswer={question.setAnswer} onAskDevy={openDevy} />
           </div>
         )}
         {step.kind === "activity" && step.type === "code-editor" && (

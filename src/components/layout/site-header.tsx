@@ -14,8 +14,6 @@ export function SiteHeader({ summary }: { summary: ProgressSummary | null }) {
     <header className="sticky top-0 z-30 flex h-16 w-full items-center border-b border-line bg-white/95 px-[max(22px,calc((100vw-1320px)/2))] backdrop-blur-md max-[680px]:px-4 dark:border-night-line dark:bg-night/95">
       <Link
         href="/home"
-        data-cuelume-press="pulse"
-        data-cuelume-release="release"
         className="focus-ring flex items-center rounded-lg"
         aria-label="Devspace home"
       >

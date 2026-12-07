@@ -6,8 +6,10 @@ import type { Quest } from "~/types/home";
 import type { Lesson, LessonReward } from "~/types/lesson";
 import type { Attempt, Progress, StepLesson } from "../backend-types";
 import { nextAttemptKey, type AttemptKey } from "../lib/attempt-key";
+import type { Answer } from "../lib/question-state";
 import { mapLesson, type Interactions } from "../lib/map-lesson";
 import { startIndex } from "../lib/start-index";
+import { toSubmission } from "../lib/submission";
 
 // The server grades answers, keeps progress and pays rewards. This file is the
 // only place the lesson screen talks to it.
@@ -19,6 +21,10 @@ type Standing = { stats: { xp: number; streakDays: number; streakActivityDates: 
 const REWARD_CHECKS = 3;
 const REWARD_WAIT_MS = 1500;
 const NO_REWARD: LessonReward = { xpEarned: 0, streak: null, quests: null };
+// A formula is worked out by a worker, usually within seconds: wait for it a
+// little while before calling it still pending.
+const GRADE_CHECKS = 6;
+const GRADE_WAIT_MS = 1500;
 
 const readStanding = () => apiRequest<Standing>("learners/me/home");
 
@@ -56,8 +62,9 @@ const acknowledgeStep = (progress: Progress, stepId: string, attempts: Record<st
 
 // What the lesson screen does while a lesson is played.
 export type LessonPlay = {
-  // Whether the server says this answer is right. Throws if it cannot say.
-  grade: (questionId: string, optionIndex: number) => Promise<boolean>;
+  // Whether the server says this answer is right, or null while it is still
+  // being checked (a formula) or reviewed (written work). Throws if it can't grade it.
+  grade: (questionId: string, answer: Answer) => Promise<boolean | null>;
   // Records a finished step. Steps already recorded are not sent again.
   completeStep: (stepId: string) => Promise<void>;
   // What the finished lesson paid. Call once, after the last step.
@@ -79,13 +86,19 @@ function createPlay(initial: Progress, payload: StepLesson, interactions: Intera
   const correctAttempts: Record<string, string> = {};
 
   return {
-    async grade(questionId, optionIndex) {
-      const { interactionId, optionIds } = interactions[questionId];
-      const selected = [optionIds[optionIndex]];
-      keys[questionId] = nextAttemptKey(keys[questionId] ?? null, selected);
+    async grade(questionId, answer) {
+      const interaction = interactions[questionId];
+      const submission = toSubmission(interaction, answer);
+      keys[questionId] = nextAttemptKey(keys[questionId] ?? null, [JSON.stringify(submission)]);
 
-      const attempt = await submitAttempt(progress, interactionId, { selected }, keys[questionId].key);
-      if (attempt.correct === null) throw new Error("The answer has not been graded yet");
+      // Sending the same answer again with its key reads where it has got to.
+      let attempt = await submitAttempt(progress, interaction.interactionId, submission, keys[questionId].key);
+      for (let check = 0; interaction.type === "formula_entry" && attempt.status === "pending" && check < GRADE_CHECKS; check++) {
+        await new Promise((resolve) => setTimeout(resolve, GRADE_WAIT_MS));
+        attempt = await apiRequest<Attempt>(`attempts/${encodeURIComponent(attempt.attempt_id)}`);
+      }
+      if (attempt.status === "pending") return null;
+      if (attempt.correct === null) throw new Error("The answer could not be graded");
       if (attempt.correct) correctAttempts[questionId] = attempt.attempt_id;
       return attempt.correct;
     },

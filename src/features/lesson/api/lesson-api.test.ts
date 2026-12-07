@@ -21,6 +21,24 @@ const payload: StepLesson = {
       blocks: [],
       interaction: { type: "choice", interaction_id: "ix1", public: { prompt: "Pick", selection: "single", options: [{ option_id: "a", text: "A" }, { option_id: "b", text: "B" }] } },
     },
+    {
+      step_id: "sort",
+      required: true,
+      title: "Sort",
+      blocks: [],
+      interaction: {
+        type: "classify",
+        interaction_id: "ix2",
+        public: { prompt: "Sort", items: [{ item_id: "i1", text: "One" }, { item_id: "i2", text: "Two" }], buckets: [{ bucket_id: "yes", label: "Yes" }, { bucket_id: "no", label: "No" }] },
+      },
+    },
+    {
+      step_id: "formula",
+      required: true,
+      title: "Formula",
+      blocks: [],
+      interaction: { type: "formula_entry", interaction_id: "ix3", public: { prompt: "Add", asset_ref: { asset_id: "ds" }, target_cell: "C1" } },
+    },
   ],
 };
 const standing = (xp: number, streakDays = 0) => ({ stats: { xp, streakDays, streakActivityDates: [] }, quests: [] });
@@ -41,8 +59,8 @@ describe("capabilities", () => {
   it("offers only what the player renders, serialized once and URL-encoded", () => {
     const offered = JSON.parse(decodeURIComponent(CAPABILITIES_QUERY));
 
-    expect(offered.block_types).toEqual(["prose", "heading", "callout", "up_next"]);
-    expect(offered.interaction_types).toEqual(["choice"]);
+    expect(offered.block_types).toContain("data_table");
+    expect(offered.interaction_types).toEqual(["choice", "classify", "ordering", "table_select", "find_issues", "formula_entry", "external_proof"]);
     expect(CAPABILITIES_QUERY).not.toMatch(/[{}"]/);
   });
 });
@@ -96,6 +114,14 @@ describe("grade", () => {
     });
   });
 
+  it("sends a sort as each item's bucket", async () => {
+    const { play } = await open();
+    apiRequest.mockResolvedValue({ attempt_id: "att2", correct: true });
+
+    expect(await play.grade("sort", [1, 0])).toBe(true);
+    expect(apiRequest.mock.calls[0][1].body.submission).toEqual({ assignments: { i1: "no", i2: "yes" } });
+  });
+
   it("reuses the key for the same answer and changes it for another", async () => {
     const { play } = await open();
     apiRequest.mockResolvedValue({ attempt_id: "att1", correct: false });
@@ -109,11 +135,32 @@ describe("grade", () => {
     expect(keys[2]).not.toBe(keys[0]);
   });
 
-  it("throws when the server cannot say yet", async () => {
+  it("throws when the server could not grade the answer", async () => {
     const { play } = await open();
-    apiRequest.mockResolvedValue({ attempt_id: "att1", correct: null });
+    apiRequest.mockResolvedValue({ attempt_id: "att1", correct: null, status: "failed" });
 
     await expect(play.grade("check", 0)).rejects.toThrow();
+  });
+
+  it("waits for a formula to be worked out", async () => {
+    vi.useFakeTimers();
+    const { play } = await open();
+    apiRequest.mockResolvedValueOnce({ attempt_id: "att3", correct: null, status: "pending" }).mockResolvedValueOnce({ attempt_id: "att3", correct: true });
+
+    const grading = play.grade("formula", "=A1+B1");
+    await vi.advanceTimersByTimeAsync(1500);
+
+    expect(await grading).toBe(true);
+    expect(apiRequest.mock.calls[0][1].body.submission).toEqual({ formula: "=A1+B1" });
+    expect(apiRequest).toHaveBeenLastCalledWith("attempts/att3");
+    vi.useRealTimers();
+  });
+
+  it("says null while work is still waiting for a grade", async () => {
+    const { play } = await open();
+    apiRequest.mockResolvedValue({ attempt_id: "att1", correct: null, status: "pending" });
+
+    expect(await play.grade("check", 0)).toBeNull();
   });
 });
 

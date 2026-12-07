@@ -14,8 +14,6 @@ export function PathProgressCard({ title, subtitle, progress, badge, actionLabel
   return (
     <button
       type="button"
-      data-cuelume-press="pulse"
-      data-cuelume-release="release"
       aria-label={`${actionLabel} ${title}`}
       onClick={onOpen}
       className="focus-ring flex w-full items-center justify-between gap-6 rounded-2xl border border-[#d4d4d4] bg-white px-5 py-3.5 text-left shadow-[0_2px_6px_rgba(20,20,20,0.06)] transition-[border-color,background,transform] duration-150 hover:-translate-y-0.5 hover:bg-[#fafafa] max-tab:flex-col max-tab:gap-4 dark:border-night-line dark:bg-night-card dark:shadow-none dark:hover:border-[#525252] dark:hover:bg-[#252525]"

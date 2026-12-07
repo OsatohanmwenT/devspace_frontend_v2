@@ -1,14 +1,16 @@
 "use client";
 
+import { PageNotice } from "~/components/ui/page-notice";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useLoad } from "~/hooks/use-load";
 import { useToast } from "~/providers/toast-provider";
 import { getPaths, startPath, type ExplorePath, type PathsData } from "../api/paths-api";
-import { CustomPathCard } from "./custom-path-card";
 import { ExplorePathCard } from "./explore-path-card";
 import { PathProgressCard } from "./path-progress-card";
+import { PageLoader } from "~/components/ui/spinner";
 
 const CATEGORY_ORDER = ["Development", "Data & AI", "Cloud & Security", "Design & Product", "Business & Marketing", "Content & Media"];
 
@@ -82,7 +84,7 @@ function PathsContent({ data }: { data: PathsData }) {
         <section className="grid gap-5 pt-3" aria-labelledby="explore-paths-title">
           <div className="flex items-center justify-between gap-4 max-tab:flex-col max-tab:items-stretch">
             <h2 id="explore-paths-title" className="text-[22px] font-medium text-neutral-800 dark:text-night-ink">
-              {groups[0]?.title ?? "Search results"}
+              {groups[0]?.title ?? (query.trim() ? "Search results" : "Explore paths")}
             </h2>
             <input
               type="search"
@@ -103,10 +105,13 @@ function PathsContent({ data }: { data: PathsData }) {
               </div>
             </section>
           ))}
-          {groups.length === 0 && <p className="m-0 text-[15px] text-ink-soft dark:text-night-soft">No paths match that search.</p>}
+          {groups.length === 0 && (query.trim() ? (
+            <PageNotice inline title="No matching paths" text="Try a skill or tool, like Python or SQL." action="Clear search" onAction={() => setQuery("")} />
+          ) : (
+            <PageNotice inline title="No paths to browse yet" text="Tell Devy what you want to learn and build your own path." href="/paths/custom" action="Create a path" />
+          ))}
         </section>
 
-        {groups.length === 0 && <CustomPathCard onCreate={() => router.push("/paths/custom")} />}
       </section>
     </main>
   );
@@ -114,6 +119,8 @@ function PathsContent({ data }: { data: PathsData }) {
 
 export function PathsView() {
   const paths = useLoad(getPaths);
-  if (paths.status !== "ready" || !paths.data) return <main className="min-h-[calc(100vh-64px)]" aria-busy="true" />;
+  if (paths.status === "loading") return <PageLoader />;
+  if (paths.status === "error") return <PageNotice title="We couldn’t load your paths" retry={paths.retry} />;
+  if (!paths.data) return <PageNotice title="Let’s find your first path" text="Tell us what you’d like to learn." href="/onboarding" action="Get started" />;
   return <PathsContent data={paths.data} />;
 }

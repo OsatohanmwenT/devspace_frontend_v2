@@ -57,8 +57,6 @@ export function ExplorePathCard({ path, featured, onSelect }: { path: ExplorePat
     <article className="min-w-0 overflow-hidden rounded-2xl border border-[#dbd4c8] bg-[#fffdf8] transition-[border-color,transform] focus-within:border-[#4169e1] hover:-translate-y-0.5 hover:border-[#4169e1] dark:border-night-line dark:bg-night-card">
       <button
         type="button"
-        data-cuelume-press="pulse"
-        data-cuelume-release="release"
         className="focus-ring flex h-full w-full flex-col text-left"
         onClick={onSelect}
         aria-label={`Open ${path.title} path`}

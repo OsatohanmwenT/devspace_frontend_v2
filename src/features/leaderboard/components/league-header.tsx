@@ -44,7 +44,7 @@ export function LeagueHeader({ data, onOpenView }: LeagueHeaderProps) {
           {league.demoteCount > 0 ? `Finish in the bottom ${league.demoteCount} and you’ll drop one.` : "You can’t drop below this league."}
         </InfoTooltip>
       </div>
-      {data.joined ? (
+      {data.joined ? you && (
         <button type="button" className="focus-ring mt-1 rounded-md text-[13px] font-medium text-[#3d77eb] hover:underline dark:text-[#89baff]" onClick={shareStanding}>
           Share your standing
         </button>

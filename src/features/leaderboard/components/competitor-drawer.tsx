@@ -6,6 +6,7 @@ import { Drawer } from "~/components/ui/drawer";
 import { CoinIcon } from "~/components/ui/game-icon";
 import { useLoad } from "~/hooks/use-load";
 import type { LeaderboardEntry, RivalProfile } from "~/types/leaderboard";
+import { Spinner } from "~/components/ui/spinner";
 
 const CARD = "rounded-xl border border-[#eeeeeb] bg-white dark:border-night-line dark:bg-[#1a1a1c]";
 const EYEBROW = "text-[11px] font-semibold tracking-[.06em] text-[#737371] uppercase dark:text-[#7d7d80]";
@@ -53,6 +54,12 @@ export function CompetitorDrawer({ entry, leagueName, loadProfile, onClose }: Co
           </div>
         </div>
 
+        {profile.status === "loading" && <Spinner className="my-8 size-12 justify-self-center" />}
+        {profile.status === "error" && (
+          <p className="py-6 text-center text-sm text-ink-soft dark:text-night-soft">
+            Their stats didn’t load. <button type="button" className="focus-ring font-semibold text-blue-600 hover:underline dark:text-blue-300" onClick={profile.retry}>Try again</button>
+          </p>
+        )}
         {profile.status === "ready" && (
           <>
             <div className="grid grid-cols-2 gap-2.5">

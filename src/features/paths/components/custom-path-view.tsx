@@ -1,10 +1,13 @@
 "use client";
 
+import { PageNotice } from "~/components/ui/page-notice";
+
 import { useState } from "react";
 import { PageIntroStages, type IntroStage } from "~/components/ui/page-intro-stages";
 import { useLoad } from "~/hooks/use-load";
 import { hasSeenCustomPathIntro, markCustomPathIntroSeen } from "../api/paths-api";
 import { CustomPathBuilder } from "./custom-path-builder";
+import { PageLoader } from "~/components/ui/spinner";
 
 const STAGES: IntroStage[] = [
   { title: "Build a path around your goal", body: "Tell Devy what you want to learn, build, or prepare for.", mood: "neutral" },
@@ -17,7 +20,8 @@ export function CustomPathView() {
   const seen = useLoad(hasSeenCustomPathIntro);
   const [dismissed, setDismissed] = useState(false);
 
-  if (seen.status !== "ready") return <main className="min-h-dvh" aria-busy="true" />;
+  if (seen.status === "error") return <PageNotice title="We couldn’t open the path builder" retry={seen.retry} />;
+  if (seen.status === "loading") return <PageLoader />;
   if (!seen.data && !dismissed) {
     return (
       <PageIntroStages

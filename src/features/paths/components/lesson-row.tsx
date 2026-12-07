@@ -129,8 +129,6 @@ export function LessonRow({ lesson, index, selected, flight, onSelect, onStart }
           <button
             type="button"
             data-devy-start
-            data-cuelume-press="pulse"
-            data-cuelume-release="release"
             className="focus-ring relative flex-none rounded-[18px]"
             aria-label={`Start ${lesson.title}`}
             disabled={flying}
@@ -140,7 +138,6 @@ export function LessonRow({ lesson, index, selected, flight, onSelect, onStart }
           </button>
           <button
             type="button"
-            data-cuelume-toggle
             className="focus-ring relative min-h-11 min-w-0 flex-1 rounded-lg text-left"
             aria-current="step"
             aria-pressed={selected}
@@ -153,7 +150,6 @@ export function LessonRow({ lesson, index, selected, flight, onSelect, onStart }
       ) : (
         <button
           type="button"
-          data-cuelume-toggle
           className={`focus-ring group flex h-[124px] w-[min(100%,278px)] items-center rounded-[18px] px-2 text-left disabled:cursor-not-allowed ${WIND[index % WIND.length]}`}
           aria-pressed={selected}
           aria-label={ariaLabel}

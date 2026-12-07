@@ -1,5 +1,7 @@
 "use client";
 
+import { PageNotice } from "~/components/ui/page-notice";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
@@ -11,6 +13,7 @@ import { isApiError } from "~/lib/api/api-error";
 import { useToast } from "~/providers/toast-provider";
 import { chooseRival, getHeadToHead, HEAD_TO_HEAD_KEY, type HeadToHeadData } from "../api/leaderboard-api";
 import { HeadToHeadArena } from "./head-to-head-arena";
+import { Spinner } from "~/components/ui/spinner";
 
 const CARD = "grid gap-5 rounded-3xl bg-white p-6 shadow-[0_1px_3px_rgba(20,20,20,0.06)] max-tab:p-4 dark:bg-[#1a1a1c] dark:shadow-none";
 
@@ -69,9 +72,7 @@ function RivalPicker({ data, picking, onPick }: { data: HeadToHeadData; picking:
       </div>
       <p className="text-[13px] text-ink-soft dark:text-night-soft">One pick per week from your league. It locks in until the weekly reset.</p>
       {data.candidates.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-neutral-300 px-4 py-6 text-center text-sm text-ink-soft dark:border-night-line dark:text-night-soft">
-          No one else in your league is free to challenge yet. Check back as it fills up.
-        </p>
+        <PageNotice inline title="No rivals available yet" text="Check back when more people join your league." />
       ) : (
         <ul className="grid gap-2">
           {data.candidates.slice(0, 6).map((entry) => (
@@ -133,15 +134,10 @@ export function HeadToHeadView({ onBack }: { onBack: () => void }) {
   const data = h2h.data;
 
   return (
-    <main className="mx-auto grid w-[min(100%,904px)] gap-6 px-[22px] pt-8 pb-16 max-[900px]:px-[18px] max-tab:pt-6" aria-label="Head-to-head" aria-busy={!data}>
+    <main className="mx-auto grid w-[min(100%,904px)] gap-6 px-[22px] pt-8 pb-16 max-[900px]:px-[18px] max-tab:pt-6" aria-label="Head-to-head" aria-busy={h2h.isPending}>
       <div className="justify-self-start"><BackLink onClick={onBack}>Back to your league</BackLink></div>
       {!data ? (
-        h2h.isError && (
-          <div className="grid justify-items-center gap-4 py-16 text-center">
-            <p className="m-0 text-ink-soft dark:text-night-soft">We couldn’t load this week’s matchup.</p>
-            <Button onClick={() => h2h.refetch()}>Try again</Button>
-          </div>
-        )
+        h2h.isError ? <PageNotice inline title="We couldn’t load this week’s matchup" retry={() => h2h.refetch()} /> : <Spinner className="my-16 size-14 justify-self-center" />
       ) : (
         <>
           {data.match ? <Matchup data={{ ...data, match: data.match }} /> : <RivalPicker data={data} picking={pick.isPending} onPick={pick.mutate} />}

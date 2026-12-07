@@ -13,6 +13,8 @@ type StepState = {
   // The server said the answer is right. A wrong answer is never "checked":
   // the server does not reveal the right one, so the learner tries again.
   checked?: boolean;
+  // Sent, and the server hasn't graded it yet (a formula, or work a person reviews).
+  pending?: boolean;
   attempts?: number;
   code?: string;
   completed?: boolean;
@@ -22,7 +24,7 @@ type StepState = {
 // is only the current view of it, so nothing is saved in the browser.
 type Session = { stepIndex: number; steps: Record<string, StepState>; streak: number; startedAt: number; assisted?: boolean; finished?: { reward: LessonReward; seconds: number } };
 
-export type CheckOutcome = "correct" | "retry";
+export type CheckOutcome = "correct" | "retry" | "pending";
 
 export function useLessonSession(flow: FlowStep[], startIndex: number) {
   const [session, setSession] = useState<Session>(() => ({ stepIndex: startIndex, steps: {}, streak: 0, startedAt: Date.now() }));
@@ -42,17 +44,24 @@ export function useLessonSession(flow: FlowStep[], startIndex: number) {
   const checked = state.checked ?? false;
 
   // Records the server's verdict on the answer and says how it went, so the
-  // screen can react. A wrong answer clears the pick for another go.
-  const recordVerdict = (correct: boolean): CheckOutcome => {
+  // screen can react. A wrong choice clears the pick for another go; bigger
+  // answers (a sort, an order, picks in a table) stay, so only what is off
+  // needs changing.
+  const recordVerdict = (correct: boolean | null): CheckOutcome => {
+    if (correct === null) {
+      patchStep({ pending: true });
+      return "pending";
+    }
     const nextAttempts = attempts + 1;
     if (!correct) {
-      patchStep({ answer: undefined, checked: false, attempts: nextAttempts }, true);
+      const kept = isQuestion && step.question.type !== "multiple-choice" ? state.answer : undefined;
+      patchStep({ answer: kept, checked: false, attempts: nextAttempts }, true);
       setSession((current) => ({ ...current, streak: 0 }));
       return "retry";
     }
 
     // Only a clean first-try answer extends the in-a-row counter.
-    patchStep({ checked: true, attempts: nextAttempts });
+    patchStep({ checked: true, pending: false, attempts: nextAttempts });
     setSession((current) => ({ ...current, streak: nextAttempts === 1 ? current.streak + 1 : 0 }));
     return "correct";
   };
@@ -83,10 +92,11 @@ export function useLessonSession(flow: FlowStep[], startIndex: number) {
     question: {
       answer: state.answer,
       checked,
+      pending: Boolean(state.pending),
       retrying: attempts > 0 && !checked,
       attempts,
       canCheck: isQuestion && isQuestionComplete(step.question, state.answer),
-      setAnswer: (answer: Answer) => patchStep({ answer, checked: false }),
+      setAnswer: (answer: Answer) => patchStep({ answer, checked: false, pending: false }),
       recordVerdict,
     },
     editor: {

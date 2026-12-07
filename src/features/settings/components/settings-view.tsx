@@ -7,6 +7,7 @@ import { AccountSection, PlanSection } from "./account-section";
 import { AppearanceSection } from "./appearance-section";
 import { LearningSection } from "./learning-section";
 import { NotificationsSection } from "./notifications-section";
+import { PageLoader } from "~/components/ui/spinner";
 
 const SECTIONS = [
   { id: "account", label: "Account" },
@@ -56,7 +57,7 @@ function SettingsContent({ data }: { data: SettingsData }) {
 export function SettingsView() {
   const result = useLoad(getSettings);
 
-  if (result.status === "loading") return <main className="min-h-dvh" aria-busy="true" />;
+  if (result.status === "loading") return <PageLoader />;
   if (result.status === "error") {
     return (
       <main className="mx-auto grid min-h-[60vh] max-w-[700px] content-center gap-2 px-5 text-neutral-800 dark:text-night-ink">

@@ -45,7 +45,6 @@ export function OptionList({ options, value, onSelect, layout = "list" }: Option
               key={option.value}
               type="button"
               data-build
-              data-cuelume-toggle
               className={`focus-ring relative flex flex-col items-center gap-2.5 rounded-xl px-3 py-4 text-center text-[13px] leading-[1.3] font-medium transition-[background,border-color,opacity] duration-[120ms] ${optionSurface(selected)} ${popping === option.value ? "motion-safe:animate-select-pop" : ""} ${dimmed(option.value, selected)}`}
               aria-pressed={selected}
               onClick={() => choose(option.value)}
@@ -91,7 +90,6 @@ export function OptionList({ options, value, onSelect, layout = "list" }: Option
             key={option.value}
             type="button"
             data-build
-            data-cuelume-toggle
             className={`focus-ring flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-[14px] leading-[1.45] transition-[background,border-color,opacity] duration-[120ms] ${optionSurface(selected)} ${popping === option.value ? "motion-safe:animate-select-pop" : ""} ${dimmed(option.value, selected)}`}
             aria-pressed={selected}
             onClick={() => choose(option.value)}

@@ -17,6 +17,7 @@ import { BadgesDrawer } from "./badges-drawer";
 import { ExperienceSection, MilestonesSection } from "./experience-sections";
 import { ProfileHero } from "./profile-hero";
 import { ContactCard, NextMilestoneCard, QuestsCard, StandingCard } from "./profile-side-cards";
+import { PageLoader } from "~/components/ui/spinner";
 
 function ProfileContent({ data }: { data: ProfilePageData }) {
   const toast = useToast();
@@ -96,7 +97,7 @@ function ProfileContent({ data }: { data: ProfilePageData }) {
 export function ProfileView() {
   const result = useLoad(getProfilePage);
 
-  if (result.status === "loading") return <main className="min-h-dvh" aria-busy="true" />;
+  if (result.status === "loading") return <PageLoader />;
   if (result.status === "error" || !result.data) {
     return (
       <main className="mx-auto grid min-h-[60vh] max-w-[700px] content-center gap-2 px-5 text-neutral-800 dark:text-night-ink">

@@ -41,7 +41,7 @@ export function CreateLeagueDrawer({ onClose, onComplete }: LeagueFormProps) {
           <legend className={`mb-1.5 ${LABEL}`}>Who’s it for?</legend>
           <div className="grid grid-cols-2 gap-2 max-[420px]:grid-cols-1">
             {(Object.keys(LEAGUE_KINDS) as PrivateLeague["kind"][]).map((id) => (
-              <button key={id} type="button" aria-pressed={kind === id} data-cuelume-toggle onClick={() => setKind(id)} className={`focus-ring grid gap-0.5 rounded-xl border px-3.5 py-3 text-left transition-colors ${kind === id ? SELECTED : UNSELECTED}`}>
+              <button key={id} type="button" aria-pressed={kind === id} onClick={() => setKind(id)} className={`focus-ring grid gap-0.5 rounded-xl border px-3.5 py-3 text-left transition-colors ${kind === id ? SELECTED : UNSELECTED}`}>
                 <span className="text-sm font-semibold text-neutral-800 dark:text-night-ink">{LEAGUE_KINDS[id].label}</span>
                 <span className="text-xs leading-[1.4] text-ink-soft dark:text-night-soft">{LEAGUE_KINDS[id].description}</span>
               </button>
@@ -60,7 +60,7 @@ export function CreateLeagueDrawer({ onClose, onComplete }: LeagueFormProps) {
         <fieldset>
           <legend className={`mb-1.5 ${LABEL}`}>Badge</legend>
           <div className="flex flex-wrap gap-2">
-            {LEAGUE_EMOJIS.map((option) => <button key={option} type="button" aria-label={`Use ${option} as the league badge`} aria-pressed={emoji === option} data-cuelume-toggle onClick={() => setEmoji(option)} className={`focus-ring grid size-10 place-items-center rounded-xl border text-lg transition-colors ${emoji === option ? SELECTED : UNSELECTED}`}>{option}</button>)}
+            {LEAGUE_EMOJIS.map((option) => <button key={option} type="button" aria-label={`Use ${option} as the league badge`} aria-pressed={emoji === option} onClick={() => setEmoji(option)} className={`focus-ring grid size-10 place-items-center rounded-xl border text-lg transition-colors ${emoji === option ? SELECTED : UNSELECTED}`}>{option}</button>)}
           </div>
         </fieldset>
         {error && <p role="alert" className="text-[13px] text-red-600 dark:text-red-400">{error}</p>}

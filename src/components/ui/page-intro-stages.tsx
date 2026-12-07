@@ -40,7 +40,7 @@ export function PageIntroStages({ stages, finalActionLabel, ariaLabel, onDone }:
 
   return (
     <section
-      className="fixed inset-0 z-40 grid min-h-screen place-items-center overflow-y-auto bg-[linear-gradient(to_bottom,#fafaf8_0%,#fafaf8_42%,#e4effd_100%)] px-6 py-8 text-neutral-800 max-tab:px-4 dark:bg-[linear-gradient(to_bottom,#121214_0%,#121214_42%,#1d2a43_100%)] dark:text-night-ink"
+      className="fixed inset-0 z-40 grid min-h-screen place-items-center overflow-y-auto bg-[linear-gradient(to_bottom,#fafaf8_0%,#fafaf8_42%,#e4effd_100%)] px-6 py-8 text-neutral-800 max-tab:px-4 dark:bg-[linear-gradient(to_bottom,#161618_0%,#161618_42%,#1d2a43_100%)] dark:text-night-ink"
       aria-label={ariaLabel}
     >
       <main className="grid w-full max-w-[520px] justify-items-center text-center">

@@ -9,7 +9,6 @@ export function Checkbox({ className = "", ...props }: ComponentProps<typeof Che
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
-      data-cuelume-toggle
       className={`peer size-4 shrink-0 rounded-[4px] border border-neutral-300 shadow-xs transition-shadow outline-none focus-visible:border-blue-400 focus-visible:ring-[3px] focus-visible:ring-blue-400/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-red-500 aria-invalid:ring-red-500/20 data-[state=checked]:border-blue-600 data-[state=checked]:bg-blue-600 data-[state=checked]:text-white dark:border-neutral-600 dark:bg-white/5 dark:data-[state=checked]:bg-blue-600 ${className}`}
       {...props}
     >

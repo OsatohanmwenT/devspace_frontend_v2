@@ -28,8 +28,6 @@ export function Button({ variant = "primary", size = "default", className = "", 
   return (
     <button
       type={type}
-      data-cuelume-press="pulse"
-      data-cuelume-release="release"
       className={`relative font-medium transition-[transform,filter,box-shadow] duration-75 hover:-translate-y-0.5 active:translate-y-1 active:shadow-none disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-blue-300 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
       {...props}
     />

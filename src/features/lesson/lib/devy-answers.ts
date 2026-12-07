@@ -78,7 +78,7 @@ export function getResponse(promptId: PromptId, step: FlowStep, checked: boolean
     case "explain": {
       const article = articleOf(step);
       if (!article?.sections.length) return conceptFallback(step, "Here’s the worked example again:");
-      return { body: article.sections.flatMap((section, index) => [...(index > 0 ? [" "] : []), { strong: `${section.title}. ` }, ...parts(section.body)]) };
+      return { body: article.sections.flatMap((section, index) => [...(index > 0 ? [" "] : []), ...(section.title ? [{ strong: `${section.title}. ` }] : []), ...parts(section.body)]) };
     }
     case "why":
       return checked && step.type === "question" ? { body: step.question.explanation } : null;

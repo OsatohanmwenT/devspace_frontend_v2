@@ -1,5 +1,7 @@
 "use client";
 
+import { PageNotice } from "~/components/ui/page-notice";
+
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -12,6 +14,7 @@ import type { PrivateLeague, PrivateLeaguesData } from "~/types/private-leagues"
 import { getPrivateLeagues, leavePrivateLeague, PRIVATE_LEAGUES_KEY } from "../api/private-leagues-api";
 import { CreateLeagueDrawer, JoinLeagueDrawer, LeagueSettingsDrawer } from "./private-league-forms";
 import { LeaderboardRow } from "./leaderboard-row";
+import { PageLoader } from "~/components/ui/spinner";
 
 function CopyIcon() {
   return <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" stroke="currentColor" strokeWidth="2" /><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" stroke="currentColor" strokeWidth="2" /></svg>;
@@ -92,7 +95,7 @@ function PrivateLeaguesContent({ data, onBack, initialCode }: { data: PrivateLea
           <div className="justify-self-start"><BackLink onClick={onBack}>Back to your league</BackLink></div>
           <div className="grid gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-xl font-semibold text-neutral-800 dark:text-night-ink">Private leagues</h1><div className="flex gap-2"><Button variant="neutral" className="min-h-10 text-sm" onClick={() => setDialog("join")}>Join with code</Button><Button className="min-h-10 text-sm" onClick={() => setDialog("create")}>Create a league</Button></div></div>
-            {data.leagues.length === 0 ? <section className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-neutral-300 px-5 py-10 text-center dark:border-night-line"><span aria-hidden="true" className="text-3xl">🏁</span><strong className="text-[15px] font-semibold text-neutral-800 dark:text-night-ink">Race the people you actually know</strong><p className="max-w-[420px] text-sm text-ink-soft dark:text-night-soft">Start a league for your study group or classmates, or join one with a friend’s 6-character code.</p><Button className="mt-1 min-h-10 text-sm" onClick={() => setDialog("create")}>Create your first league</Button></section> : (
+            {data.leagues.length === 0 ? <PageNotice inline title="Start a league with friends" text="Create a league or join one with a friend’s code." /> : (
               <ul className="grid gap-3">
                 {data.leagues.map((league) => {
                   const you = league.standings.find((entry) => entry.isCurrentUser);
@@ -111,8 +114,8 @@ function PrivateLeaguesContent({ data, onBack, initialCode }: { data: PrivateLea
 
 export function PrivateLeaguesView({ onBack, initialCode }: { onBack: () => void; initialCode?: string }) {
   const leagues = useQuery({ queryKey: PRIVATE_LEAGUES_KEY, queryFn: getPrivateLeagues });
-  if (leagues.isError) return <main className="mx-auto grid max-w-[860px] justify-items-center gap-4 p-6 py-16 text-center" role="alert"><p className="m-0 text-ink-soft dark:text-night-soft">Couldn’t load private leagues.</p><Button onClick={() => leagues.refetch()}>Try again</Button></main>;
-  if (!leagues.data) return <main className="min-h-dvh" aria-busy="true" />;
+  if (!leagues.data && leagues.isError) return <PageNotice title="We couldn’t load your private leagues" retry={() => leagues.refetch()} />;
+  if (!leagues.data) return <PageLoader />;
   return <PrivateLeaguesContent data={leagues.data} onBack={onBack} initialCode={initialCode} />;
 }
 

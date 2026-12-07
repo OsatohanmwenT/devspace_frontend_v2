@@ -1,8 +1,9 @@
 "use client";
 
+import { PageNotice } from "~/components/ui/page-notice";
+
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { Button } from "~/components/ui/button";
 import { ChevronLeftIcon } from "~/components/ui/icons";
 import { useLoad } from "~/hooks/use-load";
 import { chooseFramework, getPathDetail, type PathDetailData } from "../api/paths-api";
@@ -20,6 +21,7 @@ import { LessonBar } from "./lesson-bar";
 import { LessonAudioDialog } from "./lesson-audio-dialog";
 import { RegionSection } from "./region-section";
 import { RegionSummary, type Resource } from "./region-summary";
+import { PageLoader } from "~/components/ui/spinner";
 
 function PathDetail({ data }: { data: PathDetailData }) {
   const router = useRouter();
@@ -69,8 +71,6 @@ function PathDetail({ data }: { data: PathDetailData }) {
     <main className="mx-auto w-[min(100%,1160px)] px-[22px] pt-8 pb-8 max-[900px]:px-[18px] max-tab:pt-6" aria-labelledby="path-detail-title">
       <button
         type="button"
-        data-cuelume-press="pulse"
-        data-cuelume-release="release"
         onClick={goBack}
         className="focus-ring mb-[18px] inline-flex min-h-11 items-center gap-2 rounded-lg text-[15px] font-semibold text-neutral-800 hover:text-[#073c72] dark:text-night-ink dark:hover:text-[#88bdf2]"
       >
@@ -132,21 +132,14 @@ function PathDetail({ data }: { data: PathDetailData }) {
 }
 
 export function PathDetailView({ pathId }: { pathId: string }) {
-  const router = useRouter();
   const load = useCallback(() => getPathDetail(pathId), [pathId]);
   const detail = useLoad(load);
 
-  if (detail.status === "loading") return <main className="min-h-[calc(100vh-64px)]" aria-busy="true" />;
-  if (detail.status === "error" || !detail.data) {
-    return (
-      <main className="mx-auto grid min-h-[60vh] max-w-[700px] content-center justify-items-start gap-4 px-5 text-ink dark:text-night-ink">
-        <h1 className="text-2xl font-semibold">Path not found</h1>
-        <p className="text-ink-soft dark:text-night-soft">Choose a path from the learning library.</p>
-        <Button className="min-h-11 px-5" onClick={() => router.push("/paths")}>
-          Browse paths
-        </Button>
-      </main>
-    );
+  if (detail.status === "loading") return <PageLoader />;
+  if (detail.status === "error") return <PageNotice title="We couldn’t load this path" retry={detail.retry} />;
+  if (!detail.data) return <PageNotice title="We couldn’t find this path" text="The link may be out of date." href="/paths" action="Browse paths" />;
+  if (!detail.data.progress.regions.some((region) => region.lessons.length)) {
+    return <PageNotice title="No lessons here yet" text="Explore another path while you wait." href="/paths" action="Browse paths" />;
   }
   return <PathDetail data={detail.data} />;
 }

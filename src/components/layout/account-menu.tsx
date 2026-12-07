@@ -55,7 +55,6 @@ export function AccountMenu() {
     <>
       <button
         ref={buttonRef}
-        data-cuelume-toggle
         className="focus-ring min-h-9 min-w-9 rounded-lg p-1 text-xl text-ink-soft sm:min-h-11 sm:min-w-11 sm:p-2 sm:text-[21px] dark:text-night-soft"
         onClick={() => setOpen((current) => !current)}
         aria-label={open ? "Close account menu" : "Open account menu"}
