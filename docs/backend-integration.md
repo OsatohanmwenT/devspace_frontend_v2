@@ -85,17 +85,36 @@ fixture script publishes them the way the backend's tests do.
 
 ## Waiting on the backend
 
-- `courses[].upNextTitle` repeats the next lesson's title (the frontend hides it when equal).
-- `learner.headline` and `learner.avatarUrl` are empty; `learner.name` is "" until a name is set, and onboarding never asks for one.
-- The public lesson projection rejects `callout` blocks (only `prose`, `heading`, `up_next` and `data_table` pass).
+The list to hand to the backend team.
 
-0. Confirm the leaderboard, home, Devy and billing routes are intended for the frontend (they are not in the handoff's OpenAPI) and share their contracts.
-1. Region and terrain titles in `GET /paths/{id}/curriculum`.
-2. A path-level progress endpoint (today: one `GET /progress/{tile}` per lesson).
-3. Synthetic published lessons and a local sign-in setup for testing.
-4. A full sample lesson payload (`Lesson.payload` is untyped in OpenAPI).
-5. Staging API origin, agreed frontend HTTPS origin and callback, test account.
-6. Email-link sign-in endpoint and provider choice for `/auth/login` (the sign-in page has both).
+### Content
 
-Not built yet: question types other than `choice`, block types other than
-`prose`, `heading`, `callout`, `up_next`, pending-answer polling, reward history screen.
+1. The BA export we have is the learner view only: no answer keys, `source`, `content_hash` or glossary bundles, so it cannot be imported. We need the full BA `tile_lesson` files, registry and glossary.
+2. 3 of the 37 BA lessons fail import (per the export's own note): `tile.02.01.02` and one more on asset requirements, `tile.05.01.02` on its classify key.
+3. There is no supported way to publish content for local or staging testing: publishing needs a signed release (policy, two approvers, compatibility report). Locally we insert the verification row by hand. A dev seed/publish command would remove that.
+4. Blocks and exercises beyond `choice` are only delivered under the `data-analyst-complete-v1` profile. BA (and every other path) needs the same.
+5. Without that profile the projection rejects `callout` blocks (only `prose`, `heading`, `up_next` and `data_table` pass).
+6. `annotated_image` is in the schema but never delivered.
+
+### Grading
+
+7. An ordering exercise's `follow_up` question is delivered but never graded.
+8. `find_issues` with `row_selector_column_sets`: nothing says which set applies to which row, so the frontend uses the first. Send one set per row, or one shared set.
+9. Formula answers need the spreadsheet runtime worker (and its HyperFormula licence); without it they stay pending.
+10. Code exercises (11 in BA) need the SQL/Python runtime worker. The frontend does not render `code_exercise` yet either.
+11. A required external proof blocks the lesson until a reviewer approves it, and no reviewers exist by default.
+12. A pending attempt cannot be fetched after a reload, and sending it again creates a second review. We need the latest attempt per interaction.
+13. Proof evidence of kind `file` or `screenshot` has no upload endpoint.
+
+### Platform
+
+14. Confirm the leaderboard, home, Devy and billing routes are intended for the frontend (they are not in the handoff's OpenAPI) and share their contracts.
+15. Region and terrain titles in `GET /paths/{id}/curriculum`.
+16. A path-level progress endpoint (today: one `GET /progress/{tile}` per lesson).
+17. A typed lesson payload in OpenAPI (`Lesson.payload` is untyped).
+18. Staging API origin, agreed frontend HTTPS origin and callback, test account.
+19. Email-link sign-in endpoint and provider choice for `/auth/login` (the sign-in page has both).
+20. `courses[].upNextTitle` repeats the next lesson's title (the frontend hides it when equal).
+21. `learner.headline` and `learner.avatarUrl` are empty; `learner.name` is "" until a name is set, and onboarding never asks for one.
+
+Not built in the frontend yet: `code_exercise`, the reward history screen.
