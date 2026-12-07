@@ -2,11 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { SiteHeader } from "~/components/layout/site-header";
 import { getProfile } from "~/features/profile";
 import { getProgressSummary } from "~/features/progress";
 import { useLoad } from "~/hooks/use-load";
 import { holdInvite } from "~/lib/pending-invite";
-import { SiteHeader } from "~/components/layout/site-header";
 
 // The header does not wait on the backend. Only a backend that answers "no
 // profile" sends the learner to onboarding; one that cannot be reached is not

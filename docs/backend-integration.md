@@ -90,31 +90,37 @@ The list to hand to the backend team.
 ### Content
 
 1. The BA export we have is the learner view only: no answer keys, `source`, `content_hash` or glossary bundles, so it cannot be imported. We need the full BA `tile_lesson` files, registry and glossary.
-2. 3 of the 37 BA lessons fail import (per the export's own note): `tile.02.01.02` and one more on asset requirements, `tile.05.01.02` on its classify key.
-3. There is no supported way to publish content for local or staging testing: publishing needs a signed release (policy, two approvers, compatibility report). Locally we insert the verification row by hand. A dev seed/publish command would remove that.
-4. Blocks and exercises beyond `choice` are only delivered under the `data-analyst-complete-v1` profile. BA (and every other path) needs the same.
-5. Without that profile the projection rejects `callout` blocks (only `prose`, `heading`, `up_next` and `data_table` pass).
-6. `annotated_image` is in the schema but never delivered.
+2. Asset delivery only serves PNG, JPEG and WebP; all 12 BA images are SVG (`unreviewed_image_format`).
+3. The export drops `result_of` from computed tables, which the `data_table` schema requires (fails `tile.04.01.01`–`04`, `05.01.02` and `05.02.01`).
+4. `requires.asset_ids` does not match the assets used in `tile.02.01.02`, `05.01.03`, `05.02.01` and `06.01.01`.
+5. Classify allows at most 8 buckets; `tile.05.01.02` step s12 has 12, so that lesson is not published.
+6. Four datasets were exported only as a variant, without their base table.
+7. There is no supported way to publish content for local or staging testing: publishing needs a signed release (policy, two approvers, compatibility report). Locally we insert the verification row by hand. A dev seed/publish command would remove that.
+8. Blocks and exercises beyond `choice` are only delivered under the `data-analyst-complete-v1` profile. BA (and every other path) needs the same.
+9. Without that profile the projection rejects `callout` blocks (only `prose`, `heading`, `up_next` and `data_table` pass).
+10. `annotated_image` is in the schema but never delivered.
 
 ### Grading
 
-7. An ordering exercise's `follow_up` question is delivered but never graded.
-8. `find_issues` with `row_selector_column_sets`: nothing says which set applies to which row, so the frontend uses the first. Send one set per row, or one shared set.
-9. Formula answers need the spreadsheet runtime worker (and its HyperFormula licence); without it they stay pending.
-10. Code exercises (11 in BA) need the SQL/Python runtime worker. The frontend does not render `code_exercise` yet either.
-11. A required external proof blocks the lesson until a reviewer approves it, and no reviewers exist by default.
-12. A pending attempt cannot be fetched after a reload, and sending it again creates a second review. We need the latest attempt per interaction.
-13. Proof evidence of kind `file` or `screenshot` has no upload endpoint.
+11. An ordering exercise's `follow_up` question is delivered but never graded.
+12. `find_issues` with `row_selector_column_sets`: nothing says which set applies to which row, so the frontend uses the first. Send one set per row, or one shared set.
+13. Formula answers need the spreadsheet runtime worker (and its HyperFormula licence); without it they stay pending.
+14. Code exercises (11 in BA) need the SQL/Python runtime worker. The frontend does not render `code_exercise` yet either.
+15. A required external proof blocks the lesson until a reviewer approves it, and no reviewers exist by default.
+16. A pending attempt cannot be fetched after a reload, and sending it again creates a second review. We need the latest attempt per interaction.
+17. Proof evidence of kind `file` or `screenshot` has no upload endpoint.
 
 ### Platform
 
-14. Confirm the leaderboard, home, Devy and billing routes are intended for the frontend (they are not in the handoff's OpenAPI) and share their contracts.
-15. Region and terrain titles in `GET /paths/{id}/curriculum`.
-16. A path-level progress endpoint (today: one `GET /progress/{tile}` per lesson).
-17. A typed lesson payload in OpenAPI (`Lesson.payload` is untyped).
-18. Staging API origin, agreed frontend HTTPS origin and callback, test account.
-19. Email-link sign-in endpoint and provider choice for `/auth/login` (the sign-in page has both).
-20. `courses[].upNextTitle` repeats the next lesson's title (the frontend hides it when equal).
-21. `learner.headline` and `learner.avatarUrl` are empty; `learner.name` is "" until a name is set, and onboarding never asks for one.
+18. Onboarding sends the Business Analyst role to `data-scientist`, an id shared with three other roles. BA needs its own path id (the lessons use `business_analyst`) and a mapping row.
+19. Onboarding never sets the learner's active path; it only returns it. How should a learner be put on their path?
+20. Confirm the leaderboard, home, Devy and billing routes are intended for the frontend (they are not in the handoff's OpenAPI) and share their contracts.
+21. Region and terrain titles in `GET /paths/{id}/curriculum`.
+22. A path-level progress endpoint (today: one `GET /progress/{tile}` per lesson).
+23. A typed lesson payload in OpenAPI (`Lesson.payload` is untyped).
+24. Staging API origin, agreed frontend HTTPS origin and callback, test account.
+25. Email-link sign-in endpoint and provider choice for `/auth/login` (the sign-in page has both).
+26. `courses[].upNextTitle` repeats the next lesson's title (the frontend hides it when equal).
+27. `learner.headline` and `learner.avatarUrl` are empty; `learner.name` is "" until a name is set, and onboarding never asks for one.
 
 Not built in the frontend yet: `code_exercise`, the reward history screen.
