@@ -177,14 +177,18 @@ export function ConceptTransition({
           </div>
 
           {eyebrow && (
-            <motion.span {...rise(0)} className="mb-3 text-[13px] font-semibold text-[#2563eb] dark:text-[#88bdf2]">
+            <motion.span {...rise(0)} className="mb-3 text-[13px] font-semibold text-brand dark:text-[#88bdf2]">
               {eyebrow}
             </motion.span>
           )}
           <motion.h1
             {...rise(0.12)}
             id="lesson-transition-title"
-            className={`m-0 max-w-[20ch] text-[clamp(25px,2.7vw,34px)] leading-[1.12] font-semibold text-balance max-tab:text-2xl ${accentTitle ? "text-amber-500 dark:text-amber-400" : "text-neutral-800 dark:text-night-ink"}`}
+            className={`m-0 text-balance text-neutral-800 dark:text-night-ink ${
+              accentTitle
+                ? "max-w-[18ch] text-[clamp(30px,3.6vw,44px)] leading-[1.1] font-bold max-tab:text-[30px]"
+                : "max-w-[20ch] text-[clamp(25px,2.7vw,34px)] leading-[1.12] font-semibold max-tab:text-2xl"
+            }`}
           >
             {title}
           </motion.h1>

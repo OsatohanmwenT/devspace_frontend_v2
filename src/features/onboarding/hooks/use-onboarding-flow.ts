@@ -114,18 +114,14 @@ export function useOnboardingFlow() {
   // test, or the generating screen all count as a new screen.
   const screenKey = isGenerating ? "generating" : `${step.id}${isRouteAssessment ? ":test" : ""}`;
 
-  const primaryLabel =
-    step.id === "welcome"
-      ? "Let’s go"
-      : step.id === "starting_point"
-        ? "Continue with this route"
-        : isLast
-          ? "Start learning"
-          : "Continue";
+  const primaryLabel = isLast ? "Start learning" : "Continue";
 
   function select(nextValue: OptionValue) {
     if (!answerKey) return;
     setAnswers((current) => {
+      if (["experience", "javascript_experience", "stack", "stack_sub_quiz", "role", "role_sub_quiz"].includes(step.id) && current[answerKey] !== nextValue) {
+        return { ...current, [answerKey]: nextValue, startingPoint: undefined } as Answers;
+      }
       if (!isMulti) return { ...current, [answerKey]: nextValue } as Answers;
       const chosen = (current[answerKey] as OptionValue[] | undefined) ?? [];
       return {
@@ -145,7 +141,7 @@ export function useOnboardingFlow() {
   function goBack() {
     setDirection(-1);
     setIsRouteAssessment(false);
-    setIndex((current) => Math.max(current - 1, 0));
+    setIndex((current) => Math.max(current - (steps[current - 1]?.id === "starting_point" ? 2 : 1), 0));
   }
 
   function changeCareer() {
@@ -164,17 +160,10 @@ export function useOnboardingFlow() {
   // than making the learner inspect and reconfirm what was just recommended.
   function acceptPlacement(placementValue: string) {
     const nextAnswers = { ...answers, startingPoint: placementValue };
-    const nextSteps = getVisibleSteps(nextAnswers);
-    let next = index + 1;
-    while (
-      nextSteps[next] &&
-      (nextSteps[next].id === "starting_point" || nextSteps[next].id === "starting_point_break")
-    ) {
-      next += 1;
-    }
     setAnswers(nextAnswers);
+    setIsRouteAssessment(false);
     setDirection(1);
-    setIndex(Math.min(next, nextSteps.length - 1));
+    setIndex(steps.findIndex((item) => item.id === "project_interest"));
   }
 
   function reviewRoute() {

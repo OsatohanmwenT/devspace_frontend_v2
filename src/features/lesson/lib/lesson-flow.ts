@@ -18,6 +18,13 @@ export type FlowStep =
   | { kind: "transition"; id: string; concept: Concept; nextConcept: Concept; transition?: Milestone }
   | { kind: "complete"; id: string; completion: Milestone };
 
+// The server's step a screen stands for, if any. Breaks between steps are ours.
+export function serverStepId(step: FlowStep): string | null {
+  if (step.kind !== "activity") return null;
+  if (step.type === "question") return step.question.id;
+  return step.type === "article" ? step.id : null;
+}
+
 // A quiz block earns a dedicated "skill check" screen once it is long enough to
 // feel like a real session. Below that, a full-screen interstitial before a
 // single question is more interruption than the content justifies.

@@ -8,6 +8,7 @@ import { CoinIcon } from "~/components/ui/game-icon";
 const BOLT_POINTS = "53,0 45,38 53,42 43,76 51,80 47,100";
 
 type HeadToHeadArenaProps = {
+  // Left empty when the learner's own path is not known here.
   userRole: string;
   userCoins: number;
   rival: { id: string; name: string; role: string };
@@ -58,7 +59,7 @@ export function HeadToHeadArena({ userRole, userCoins, rival, rivalCoins }: Head
         <Avatar seed="you" size="lg" />
         <div className="grid min-w-0 gap-0.5">
           <span className="truncate text-sm font-semibold text-white">You</span>
-          <span className="truncate text-xs text-white/70">{userRole}</span>
+          {userRole && <span className="truncate text-xs text-white/70">{userRole}</span>}
         </div>
         <strong className="flex items-center gap-1.5 text-3xl font-semibold text-white tabular-nums">
           {userCoins.toLocaleString()} <CoinIcon className="text-[18px]" />

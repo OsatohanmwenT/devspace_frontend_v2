@@ -76,7 +76,7 @@ function Composer({
         type="submit"
         disabled={!input.trim()}
         aria-label="Send"
-        className="focus-ring mr-0.5 grid size-10 flex-none place-items-center rounded-full bg-[#2f6fed] text-white transition-[transform,background-color] duration-150 enabled:hover:-translate-y-px enabled:hover:bg-[#3b82f6] enabled:active:translate-y-0 disabled:opacity-40"
+        className="focus-ring mr-0.5 grid size-10 flex-none place-items-center rounded-full bg-brand text-white transition-[transform,background-color] duration-150 enabled:hover:-translate-y-px enabled:hover:bg-brand-soft enabled:active:translate-y-0 disabled:opacity-40"
       >
         <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M5 12h13M12 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />

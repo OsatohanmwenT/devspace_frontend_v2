@@ -18,7 +18,6 @@ import { GuidebookView } from "./guidebook-view";
 import { LaunchScene } from "./launch-scene";
 import { LessonBar } from "./lesson-bar";
 import { LessonAudioDialog } from "./lesson-audio-dialog";
-import { LessonPreviewDialog } from "./lesson-preview-dialog";
 import { RegionSection } from "./region-section";
 import { RegionSummary, type Resource } from "./region-summary";
 
@@ -29,7 +28,6 @@ function PathDetail({ data }: { data: PathDetailData }) {
   const currentLesson = progress.currentLesson ?? lessons[0];
   const [selectedId, setSelectedId] = useState(currentLesson.id);
   const [resource, setResource] = useState<Resource | null>(null);
-  const [previewing, setPreviewing] = useState(false);
   const [listening, setListening] = useState(false);
   const [frameworkReady, setFrameworkReady] = useState(data.frameworkCheckpointReady);
   const launch = useLessonLaunch(path.id, path.title, data.activePathId, progress.currentLesson?.id ?? null);
@@ -61,12 +59,11 @@ function PathDetail({ data }: { data: PathDetailData }) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       if (listening) setListening(false);
-      else if (previewing) setPreviewing(false);
       else if (!resource) router.push("/paths");
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [listening, previewing, resource, router]);
+  }, [listening, resource, router]);
 
   return (
     <main className="mx-auto w-[min(100%,1160px)] px-[22px] pt-8 pb-8 max-[900px]:px-[18px] max-tab:pt-6" aria-labelledby="path-detail-title">
@@ -83,7 +80,7 @@ function PathDetail({ data }: { data: PathDetailData }) {
 
       <div className="grid grid-cols-[minmax(340px,420px)_minmax(0,700px)] items-start justify-between gap-14 max-[900px]:grid-cols-1 max-[900px]:gap-9 max-tab:gap-6">
         <RegionSummary region={selectedRegion} accent={accent} onOpenResource={setResource} />
-        
+
         <div className="mx-auto grid w-[min(100%,700px)] min-w-0 grid-cols-[minmax(0,1fr)] gap-12">
           {frameworkReady && (
             <FrameworkCheckpoint
@@ -114,7 +111,6 @@ function PathDetail({ data }: { data: PathDetailData }) {
             flying={launch.flight !== null}
             visible={selectedInView}
             onStart={() => launch.start(selected.id)}
-            onDetails={() => setPreviewing(true)}
             onListen={audioLesson ? () => setListening(true) : undefined}
           />
         </div>
@@ -129,16 +125,6 @@ function PathDetail({ data }: { data: PathDetailData }) {
         />
       )}
       {resource === "guidebook" && <GuidebookView key={selectedRegion.id} region={selectedRegion} onClose={() => setResource(null)} />}
-      {previewing && (
-        <LessonPreviewDialog
-          title={selected.title}
-          onClose={() => setPreviewing(false)}
-          onShowCurrent={() => {
-            setPreviewing(false);
-            setSelectedId(currentLesson.id);
-          }}
-        />
-      )}
       {listening && audioLesson && <LessonAudioDialog lesson={audioLesson} onClose={() => setListening(false)} />}
       {launch.flight && launch.flight.phase !== "liftoff" && <LaunchScene phase={launch.flight.phase} title={currentLesson.title} />}
     </main>

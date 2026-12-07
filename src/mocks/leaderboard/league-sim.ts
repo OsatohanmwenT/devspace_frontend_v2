@@ -123,6 +123,7 @@ export function getRivalProfile(rivalId: string, seasonIndex: number): RivalProf
   const random = seededRandom("rival-profile", rivalId, seasonIndex);
   return {
     streakDays: 1 + Math.floor(random() * 45),
+    conceptsWithCorrectEvidence: 3 + Math.floor(random() * 40),
     conceptsMastered: 3 + Math.floor(random() * 40),
     reinforcementChecks: Math.floor(random() * 12),
     projectMilestones: Math.floor(random() * 6),

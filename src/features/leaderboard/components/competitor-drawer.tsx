@@ -5,8 +5,7 @@ import { Avatar } from "~/components/ui/avatar";
 import { Drawer } from "~/components/ui/drawer";
 import { CoinIcon } from "~/components/ui/game-icon";
 import { useLoad } from "~/hooks/use-load";
-import type { LeaderboardEntry } from "~/types/leaderboard";
-import { getCompetitorProfile } from "../api/leaderboard-api";
+import type { LeaderboardEntry, RivalProfile } from "~/types/leaderboard";
 
 const CARD = "rounded-xl border border-[#eeeeeb] bg-white dark:border-night-line dark:bg-[#1a1a1c]";
 const EYEBROW = "text-[11px] font-semibold tracking-[.06em] text-[#737371] uppercase dark:text-[#7d7d80]";
@@ -23,14 +22,15 @@ function Stat({ label, value }: { label: string; value: ReactNode }) {
 type CompetitorDrawerProps = {
   entry: LeaderboardEntry;
   leagueName: string;
-  seasonIndex: number;
+  // Where the member's stats come from, so each kind of league brings its own.
+  loadProfile: (id: string) => Promise<RivalProfile>;
   onClose: () => void;
 };
 
-// A side panel, so the standings stay visible behind it. There is no real
-// proof book for a simulated rival to link to, so that action is left out.
-export function CompetitorDrawer({ entry, leagueName, seasonIndex, onClose }: CompetitorDrawerProps) {
-  const load = useCallback(() => getCompetitorProfile(entry.id, seasonIndex), [entry.id, seasonIndex]);
+// A side panel, so the standings stay visible behind it. There is no proof
+// book to link to, so that action is left out.
+export function CompetitorDrawer({ entry, leagueName, loadProfile, onClose }: CompetitorDrawerProps) {
+  const load = useCallback(() => loadProfile(entry.id), [entry.id, loadProfile]);
   const profile = useLoad(load);
 
   return (
@@ -58,9 +58,10 @@ export function CompetitorDrawer({ entry, leagueName, seasonIndex, onClose }: Co
             <div className="grid grid-cols-2 gap-2.5">
               <Stat label="Season Coins" value={<><CoinIcon /> {entry.score.toLocaleString()}</>} />
               <Stat label="Streak" value={`${profile.data.streakDays}d`} />
-              <Stat label="Concepts mastered" value={profile.data.conceptsMastered} />
+              <Stat label="Concepts answered right" value={profile.data.conceptsWithCorrectEvidence} />
+              {profile.data.conceptsMastered !== null && <Stat label="Concepts mastered" value={profile.data.conceptsMastered} />}
               <Stat label="Reinforcement checks" value={profile.data.reinforcementChecks} />
-              <Stat label="Project milestones" value={profile.data.projectMilestones} />
+              {profile.data.projectMilestones !== null && <Stat label="Project milestones" value={profile.data.projectMilestones} />}
             </div>
             <div className={`grid gap-1.5 px-4 py-3.5 ${CARD}`}>
               <span className={EYEBROW}>Recent proof</span>

@@ -3,18 +3,18 @@
 import { MotionConfig } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { getPaths } from "~/features/paths";
+import { getHome } from "~/features/home";
 import { useLoad } from "~/hooks/use-load";
 import { FirstLessonWelcome } from "./first-lesson-welcome";
 
 // Where onboarding lands: the learner's new path and the lesson it starts
-// with. A visitor with no profile has nothing to start, so they go back to
-// onboarding.
+// with, as the server reports them. A visitor with no account has nothing to
+// start, so they go back to onboarding.
 export function FirstLessonView() {
   const router = useRouter();
-  const paths = useLoad(getPaths);
-  const data = paths.status === "ready" ? paths.data : null;
-  const needsOnboarding = paths.status === "ready" && !paths.data;
+  const home = useLoad(getHome);
+  const data = home.status === "ready" ? home.data : null;
+  const needsOnboarding = home.status === "ready" && !home.data;
 
   useEffect(() => {
     if (needsOnboarding) router.replace("/onboarding");
@@ -22,14 +22,14 @@ export function FirstLessonView() {
 
   if (!data) return null;
 
-  const lesson = data.progress.currentLesson;
+  const course = data.courses[0];
 
   return (
     <MotionConfig reducedMotion="user">
       <FirstLessonWelcome
-        pathTitle={data.path.title}
-        lessonTitle={lesson?.title ?? "your first lesson"}
-        onBegin={() => router.push(lesson ? `/lesson/${lesson.id}` : "/home")}
+        pathTitle={course?.title ?? "your path"}
+        lessonTitle={course?.nextLessonTitle ?? "your first lesson"}
+        onBegin={() => router.push(course?.nextLessonId ? `/lesson/${course.nextLessonId}` : "/home")}
       />
     </MotionConfig>
   );

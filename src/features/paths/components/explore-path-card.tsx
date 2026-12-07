@@ -1,54 +1,86 @@
 import { assetUrl } from "~/config/assets";
 import type { ExplorePath } from "../api/paths-api";
-import { getFamilyAccent } from "../lib/family-accents";
+import cardArt from "../data/path-card-art.json";
+
+// `scene` is the card's illustration: a crop of a shared sheet, as
+// [sheet, x, y, width, height] in fractions of the sheet.
+type CardArt = { badge: string; stickers: { name: string; title: string }[]; scene: [string, number, number, number, number] };
+
+const darkNames = new Set(cardArt.darkStickers);
+const paths = cardArt.paths as unknown as Record<string, CardArt | undefined>;
 
 export const pathKindLabel = (path: ExplorePath) => (path.type === "career" ? "Career path" : "Skill path");
 
-// On phones the card turns into a row, art on the left and text beside it, so
-// the catalogue scans like a list instead of one card per screen.
-export function ExplorePathCard({ path, onSelect }: { path: ExplorePath; onSelect: () => void }) {
+const sticker = (name: string, dark = false) => assetUrl(`path-stickers/${dark ? "dark/" : ""}${name}.svg`);
+
+// A sticker is drawn in dark ink, so in dark mode it swaps to its light-ink
+// twin (when it has one). The hidden one never loads.
+function Sticker({ name, title, className }: { name: string; title?: string; className: string }) {
+  /* eslint-disable @next/next/no-img-element -- small local path stickers */
+  return darkNames.has(name) ? (
+    <>
+      <img className={`${className} dark:hidden`} src={sticker(name)} alt="" title={title} draggable={false} loading="lazy" />
+      <img className={`${className} hidden dark:block`} src={sticker(name, true)} alt="" title={title} draggable={false} loading="lazy" />
+    </>
+  ) : (
+    <img className={className} src={sticker(name)} alt="" title={title} draggable={false} />
+  );
+  /* eslint-enable @next/next/no-img-element */
+}
+
+// One illustration cut out of its sheet. The sheet is scaled up so the crop fills
+// the frame, then shifted so the crop lines up with it.
+function Scene({ scene }: { scene: CardArt["scene"] }) {
+  const [sheet, x, y, width, height] = scene;
   return (
-    <article className="flex h-full min-w-0 overflow-hidden rounded-3xl border border-[#e8e6e1] bg-white transition-[border-color,transform] focus-within:border-[#4169e1] hover:-translate-y-0.5 hover:border-[#4169e1] dark:border-night-line dark:bg-night-card">
+    <span className="relative block aspect-[2.15] overflow-hidden" aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element -- local path illustration sheet */}
+      <img
+        className="pointer-events-none absolute max-w-none"
+        src={assetUrl(`path-scenes/${sheet}.webp`)}
+        alt=""
+        draggable={false}
+        style={{ width: `${100 / width}%`, height: `${100 / height}%`, left: `${(-100 * x) / width}%`, top: `${(-100 * y) / height}%` }}
+      />
+    </span>
+  );
+}
+
+// The compact path card: the tools you will use, the path's emblem in the
+// corner, what it is and what you will learn, and its level and size at the foot.
+// A featured card (Recommended) swaps the corner emblem for the path's illustration on top.
+export function ExplorePathCard({ path, featured, onSelect }: { path: ExplorePath; featured: boolean; onSelect: () => void }) {
+  const art = paths[path.id];
+  const [level, size] = path.meta.split(" · ");
+
+  return (
+    <article className="min-w-0 overflow-hidden rounded-2xl border border-[#dbd4c8] bg-[#fffdf8] transition-[border-color,transform] focus-within:border-[#4169e1] hover:-translate-y-0.5 hover:border-[#4169e1] dark:border-night-line dark:bg-night-card">
       <button
         type="button"
         data-cuelume-press="pulse"
         data-cuelume-release="release"
-        className="flex h-full w-full flex-col text-left max-tab:flex-row"
+        className="focus-ring flex h-full w-full flex-col text-left"
         onClick={onSelect}
         aria-label={`Open ${path.title} path`}
       >
-        {/* A fixed art frame and a square image box, so every illustration
-            gets the same footprint whatever its own proportions are. */}
-        <div className={`grid h-40 flex-none place-items-center overflow-hidden max-tab:h-auto max-tab:w-[92px] ${getFamilyAccent(path.family).surface}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- local learning-path art */}
-          <img className="block size-28 object-contain max-tab:size-16" src={assetUrl(path.image)} alt="" />
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col border-t border-[#e8e6e1] bg-[#fdfcf9] p-[18px] max-tab:min-h-[136px] max-tab:justify-center max-tab:border-t-0 max-tab:border-l max-tab:p-3.5 dark:border-neutral-800 dark:bg-neutral-800">
-          <div className="flex h-5 items-center justify-between gap-3">
-            <span className="text-[11px] font-bold tracking-[.08em] text-[#525252] uppercase max-tab:text-[10px] dark:text-neutral-300">{pathKindLabel(path)}</span>
-            {path.recommended && (
-              <span className="rounded-full bg-[#4169e1]/15 px-2 py-0.5 text-[10px] leading-4 font-bold tracking-[.06em] text-[#4169e1] uppercase dark:text-[#84a5ff]">
-                Recommended
-              </span>
-            )}
-          </div>
-          <h3 className="mt-2 text-xl leading-[1.15] font-medium text-neutral-800 max-tab:mt-1 max-tab:text-[17px] tab:truncate dark:text-night-ink" title={path.title}>
-            {path.title}
-          </h3>
-          {/* Three lines reserved on every card whether used or not: a third
-              line on only some cards knocks the tool chips out of line. */}
-          <p className="mt-2 line-clamp-3 min-h-[4.5em] text-sm leading-normal text-ink-soft max-tab:mt-1 max-tab:line-clamp-2 max-tab:min-h-0 max-tab:text-[13px] dark:text-night-soft">
-            {path.description}
-          </p>
-          <div className="mt-auto pt-4 max-tab:hidden">
-            <div className="box-content flex h-[25px] flex-wrap gap-1.5 overflow-hidden border-t border-[#dededb] pt-3 dark:border-night-line">
-              {path.tools.slice(0, 3).map((tool) => (
-                <span key={tool} className="rounded-full bg-[#f1efe9] px-2.5 py-1 text-[11px] leading-[17px] text-[#525252] dark:bg-[#363636] dark:text-[#d4d4d4]">
-                  {tool}
-                </span>
-              ))}
-            </div>
-          </div>
+        {featured && art && <Scene scene={art.scene} />}
+        <div className="relative flex w-full min-w-0 flex-1 flex-col p-5">
+          {art && !featured && (
+            <span className="absolute top-5 right-5 grid size-12 place-items-center" aria-hidden="true">
+              <Sticker name={art.badge} className="size-full object-contain" />
+            </span>
+          )}
+          <span className={`flex flex-wrap items-center gap-2 ${featured ? "" : "pr-14"}`}>
+            {art?.stickers.map(({ name, title }) => (
+              <Sticker key={name} name={name} title={title} className="size-6 object-contain" />
+            ))}
+          </span>
+          <h3 className={`m-0 mt-3 text-[18px] leading-[1.25] font-medium text-neutral-800 dark:text-night-ink ${featured ? "" : "pr-12"}`}>{path.title}</h3>
+          <p className="m-0 mt-2 line-clamp-2 max-w-[62ch] text-[13.5px] leading-[1.5] text-ink-soft dark:text-night-soft">{path.description}</p>
+          <span className="mt-auto flex w-full items-center justify-between gap-3 pt-4 text-xs leading-normal">
+            <span className="font-semibold text-neutral-800 dark:text-night-ink">{level}</span>
+            <span className="text-ink-soft dark:text-night-soft">{size}</span>
+          </span>
         </div>
       </button>
     </article>

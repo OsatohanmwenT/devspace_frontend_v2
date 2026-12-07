@@ -12,7 +12,6 @@ const STATE_LABELS = {
   completed: "Completed",
   current: "Current lesson",
   available: "Available",
-  locked: "Locked",
 } satisfies Record<DerivedLesson["derivedState"], string>;
 
 // Lessons wind down the route in a gentle S, close together, so the road is
@@ -78,7 +77,6 @@ export function LessonRow({ lesson, index, selected, flight, onSelect, onStart }
   const [introDone, setIntroDone] = useState(false);
   const state = lesson.derivedState;
   const current = state === "current";
-  const locked = state === "locked";
   const label = STATE_LABELS[state];
   const flying = flight !== null;
   // The rig flies until he reaches the intro scene, then lands there.
@@ -157,8 +155,7 @@ export function LessonRow({ lesson, index, selected, flight, onSelect, onStart }
           type="button"
           data-cuelume-toggle
           className={`focus-ring group flex h-[124px] w-[min(100%,278px)] items-center rounded-[18px] px-2 text-left disabled:cursor-not-allowed ${WIND[index % WIND.length]}`}
-          disabled={locked}
-          aria-pressed={locked ? undefined : selected}
+          aria-pressed={selected}
           aria-label={ariaLabel}
           onClick={onSelect}
         >

@@ -73,9 +73,11 @@ export function XpPopover({ totalXp, earnedToday, xpGoal }: XpPopoverProps) {
             </strong>
             <span className="text-sm font-medium text-ink-soft dark:text-night-soft">/ {xpGoal} XP</span>
           </p>
-          <p className={`m-0 text-[13px] font-medium ${reached ? "text-[#065f6b] dark:text-[#04adc0]" : "text-ink-soft dark:text-night-soft"}`}>
-            {reached ? "Daily goal reached" : `${remaining} XP to your daily goal`}
-          </p>
+          {reached ? (
+            <p className="m-0 text-[13px] font-medium text-[#065f6b] dark:text-[#04adc0]">Daily goal reached</p>
+          ) : (
+            <p className="m-0 text-[13px] font-medium text-ink-soft dark:text-night-soft">{remaining} XP to your daily goal</p>
+          )}
         </div>
       </div>
       <p className="m-0 flex items-center justify-between border-t border-line pt-3.5 text-[13px] text-ink-soft dark:border-night-line dark:text-night-soft">

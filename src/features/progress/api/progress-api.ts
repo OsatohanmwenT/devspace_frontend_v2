@@ -1,8 +1,8 @@
-import { getMockProfile } from "~/mocks/profile";
-import { getMockProgressSummary } from "~/mocks/progress";
+import { apiRequest } from "~/lib/api/api-client";
 import type { ProgressSummary } from "~/types/progress";
 
-// Mock-backed for now. When the backend exists, only this body changes.
+// The header's XP and streak, taken from the server's Home projection.
 export async function getProgressSummary(): Promise<ProgressSummary> {
-  return getMockProgressSummary(getMockProfile());
+  const { stats } = await apiRequest<{ stats: ProgressSummary }>("learners/me/home");
+  return stats;
 }

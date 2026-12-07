@@ -1,6 +1,6 @@
 "use client";
 
-import { play } from "cuelume";
+import { play as playSound } from "cuelume";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { DevyLottie, DevyMood } from "~/components/devy";
@@ -9,14 +9,13 @@ import { CheatsheetDrawer, getCheatsheetPersonalization, getLessonTopics } from 
 import { getProfile } from "~/features/profile";
 import { getProgressSummary } from "~/features/progress";
 import { useLoad } from "~/hooks/use-load";
-import type { Lesson } from "~/types/lesson";
 import type { Profile } from "~/types/profile";
-import { completeLesson, getLesson } from "../api/lesson-api";
+import { getLesson, type PlayableLesson } from "../api/lesson-api";
 import { useNarrationPersonality } from "../hooks/use-lesson-narration";
 import { speakText, speechSupported } from "../lib/narration";
-import { clearSession, STREAK_THRESHOLD, useLessonSession } from "../hooks/use-lesson-session";
+import { STREAK_THRESHOLD, useLessonSession } from "../hooks/use-lesson-session";
 import { ARTICLE_LINES, getDevyLine, getStreakLine } from "../lib/devy-lines";
-import { buildLessonFlow } from "../lib/lesson-flow";
+import { buildLessonFlow, serverStepId } from "../lib/lesson-flow";
 import { isFillQuestion } from "../lib/question-state";
 import { ConceptTransition } from "./concept-transition";
 import { LessonArticle } from "./lesson-article";
@@ -45,11 +44,13 @@ const GLOW = {
   error: "shadow-[inset_0_0_0_2px_#b3261e,inset_0_0_46px_-8px_#ff676d] dark:shadow-[inset_0_0_0_2px_#ff676d,inset_0_0_46px_-8px_#ff676d]",
 };
 
-function LessonScreen({ lesson, xp, profile }: { lesson: Lesson; xp: number; profile: Profile | null }) {
+function LessonScreen({ lesson, resumeStepId, play, xp, profile }: PlayableLesson & { xp: number; profile: Profile | null }) {
   const router = useRouter();
   const flow = buildLessonFlow(lesson);
-  const session = useLessonSession(lesson.id, flow);
+  const session = useLessonSession(flow, Math.max(flow.findIndex((candidate) => serverStepId(candidate) === resumeStepId), 0));
   const { step, question } = session;
+  // True while the server is grading an answer or recording a step.
+  const [busy, setBusy] = useState(false);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [cheatsheetOpen, setCheatsheetOpen] = useState(false);
@@ -98,9 +99,24 @@ function LessonScreen({ lesson, xp, profile }: { lesson: Lesson; xp: number; pro
     setAudioDone(false);
   };
 
-  const goNext = () => {
-    // Stepping onto the last screen is finishing: ask once what it paid.
-    if (flow[session.stepIndex + 1]?.kind === "complete" && !session.finished) completeLesson(lesson.id, session.assisted).then(session.finish);
+  // The server records each step as the learner leaves it, and only moves on
+  // once it has. Leaving the last one finishes the lesson: ask what it paid.
+  const goNext = async () => {
+    if (busy) return;
+    const leaving = serverStepId(step);
+    if (leaving) {
+      setBusy(true);
+      try {
+        await play.completeStep(leaving);
+      } catch {
+        flash("error");
+        sayLine("I couldn’t save your progress. Try again.");
+        return;
+      } finally {
+        setBusy(false);
+      }
+    }
+    if (flow[session.stepIndex + 1]?.kind === "complete" && !session.finished) play.finish().then(session.finish);
     session.next();
     resetReactions();
   };
@@ -143,24 +159,28 @@ function LessonScreen({ lesson, xp, profile }: { lesson: Lesson; xp: number; pro
     };
   }, []);
 
-  const checkQuestion = () => {
-    const outcome = question.check();
-    if (outcome === "retry") {
-      flash("error");
-      play("error");
-      sayLine(getDevyLine("retry"), true);
-      return;
-    }
-    if (outcome === "correct") {
+  // The server grades the answer; this only reacts to its verdict.
+  const checkQuestion = async () => {
+    if (busy || step.kind !== "activity" || step.type !== "question" || typeof question.answer !== "number") return;
+    setBusy(true);
+    try {
+      const correct = await play.grade(step.question.id, question.answer);
+      if (question.recordVerdict(correct) === "retry") {
+        flash("error");
+        playSound("error");
+        sayLine(getDevyLine("retry"), true);
+        return;
+      }
       flash("success");
-      play("success");
+      playSound("success");
       const nextStreak = session.streak + 1;
       sayLine(nextStreak >= STREAK_THRESHOLD ? getStreakLine(nextStreak) : getDevyLine("correct"), true);
-      return;
+    } catch {
+      flash("error");
+      sayLine("I couldn’t check that one. Try again.");
+    } finally {
+      setBusy(false);
     }
-    flash("error");
-    play("error");
-    sayLine(getDevyLine("wrong"), true);
   };
 
   // Gate, don't block: an unanswered question is the one place asking Devy has a
@@ -193,10 +213,9 @@ function LessonScreen({ lesson, xp, profile }: { lesson: Lesson; xp: number; pro
   };
 
   const leave = useCallback(() => {
-    clearSession(lesson.id);
     if (window.history.length > 1) router.back();
     else router.push("/paths");
-  }, [lesson.id, router]);
+  }, [router]);
 
   // After the audio finishes, say where Continue leads.
   const nextStep = flow[session.stepIndex + 1];
@@ -211,9 +230,9 @@ function LessonScreen({ lesson, xp, profile }: { lesson: Lesson; xp: number; pro
             ? null
             : isQuestion
               ? question.checked
-                ? { label: "Continue", onClick: goNext }
-                : { label: question.attempts > 0 ? "Try again" : "Check", onClick: checkQuestion, disabled: !question.canCheck }
-              : { label: audioDone ? nextLabel : "Continue", onClick: goNext };
+                ? { label: "Continue", onClick: goNext, disabled: busy }
+                : { label: question.attempts > 0 ? "Try again" : "Check", onClick: checkQuestion, disabled: !question.canCheck || busy }
+              : { label: audioDone ? nextLabel : "Continue", onClick: goNext, disabled: busy };
 
   // Ctrl/Cmd+Enter drives the primary action; number keys pick an option.
   useEffect(() => {
@@ -303,7 +322,7 @@ function LessonScreen({ lesson, xp, profile }: { lesson: Lesson; xp: number; pro
             onComplete={() => {
               session.editor.complete();
               flash("success");
-              play("success");
+              playSound("success");
             }}
             onContinue={goNext}
           />
@@ -437,8 +456,8 @@ export function LessonView({ lessonId }: { lessonId: string }) {
   if (loaded.status === "error") return <UnavailableLesson lessonId={lessonId} onBack={() => router.push("/paths")} />;
   if (loaded.status !== "ready") return carriedIn ? <LessonScene /> : <LessonLoading />;
 
-  const [lesson, summary, profile] = loaded.data;
-  if (!lesson) return <UnavailableLesson lessonId={lessonId} onBack={() => router.push("/paths")} />;
-  if (!prepared) return carriedIn ? <LessonScene /> : <LessonLoading title={lesson.title} />;
-  return <LessonScreen key={visit} lesson={lesson} xp={summary.xp} profile={profile} />;
+  const [playable, summary, profile] = loaded.data;
+  if (!playable) return <UnavailableLesson lessonId={lessonId} onBack={() => router.push("/paths")} />;
+  if (!prepared) return carriedIn ? <LessonScene /> : <LessonLoading title={playable.lesson.title} />;
+  return <LessonScreen key={visit} {...playable} xp={summary.xp} profile={profile} />;
 }

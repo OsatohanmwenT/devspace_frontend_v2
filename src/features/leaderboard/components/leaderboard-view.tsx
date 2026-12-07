@@ -1,15 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { PageIntroStages, type IntroStage } from "~/components/ui/page-intro-stages";
-import { useLoad } from "~/hooks/use-load";
-import { getLeaderboard, markLeaderboardIntroSeen, type LeaderboardData } from "../api/leaderboard-api";
-import type { LeaderboardTab } from "./leaderboard-tabs";
+import { getSeenIntroductions, markLeaderboardIntroSeen } from "../api/leaderboard-api";
 import { OfficialBoard } from "./official-board";
-import { HeadToHeadView } from "./side-views";
 import { PrivateLeaguesView } from "./private-leagues-view";
+import { HeadToHeadView } from "./side-views";
 
-type View = LeaderboardTab;
+type View = "official" | "h2h" | "private";
+
+// Each view has a page of its own, so it can be linked to and the back button works.
+const ROUTES: Record<View, string> = { official: "/leaderboard", h2h: "/leaderboard/head-to-head", private: "/leaderboard/private" };
 
 const INTROS: Record<View, { id: string; stages: IntroStage[]; action: string; label: string }> = {
   official: {
@@ -44,8 +47,9 @@ const INTROS: Record<View, { id: string; stages: IntroStage[]; action: string; l
   },
 };
 
-function LeaderboardContent({ data, view }: { data: LeaderboardData; view: View }) {
-  const [seen, setSeen] = useState(data.seen);
+function LeaderboardContent({ initialSeen, view }: { initialSeen: Record<string, boolean>; view: View }) {
+  const router = useRouter();
+  const [seen, setSeen] = useState(initialSeen);
   const intro = INTROS[view];
 
   if (!seen[intro.id]) {
@@ -61,25 +65,14 @@ function LeaderboardContent({ data, view }: { data: LeaderboardData; view: View 
       />
     );
   }
-  if (view === "h2h") return <HeadToHeadView data={data} />;
-  if (view === "private") return <PrivateLeaguesView />;
-  return <OfficialBoard data={data} />;
+  if (view === "h2h") return <HeadToHeadView onBack={() => router.push(ROUTES.official)} />;
+  if (view === "private") return <PrivateLeaguesView onBack={() => router.push(ROUTES.official)} />;
+  return <OfficialBoard onOpenView={(next) => router.push(ROUTES[next])} />;
 }
 
-const REFRESH_MS = 60 * 1000;
-
 export function LeaderboardView({ view = "official" }: { view?: View }) {
-  // Rival totals advance with the clock, so the board is re-fetched every
-  // minute and visibly moves while the page is open.
-  const [clock, setClock] = useState<number | null>(null);
-  const load = useCallback(() => getLeaderboard(clock ?? Date.now()), [clock]);
-  const result = useLoad(load);
+  const seen = useQuery({ queryKey: ["leaderboard-introductions"], queryFn: getSeenIntroductions, staleTime: Infinity });
 
-  useEffect(() => {
-    const timer = window.setInterval(() => setClock(Date.now()), REFRESH_MS);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  if (result.status !== "ready" || !result.data) return <main className="min-h-dvh" aria-busy="true" />;
-  return <LeaderboardContent data={result.data} view={view} />;
+  if (!seen.data) return <main className="min-h-dvh" aria-busy="true" />;
+  return <LeaderboardContent initialSeen={seen.data} view={view} />;
 }

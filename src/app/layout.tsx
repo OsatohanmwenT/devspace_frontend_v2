@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { InteractionSounds } from "~/components/ui/interaction-sounds";
 import { themeInitScript } from "~/lib/theme";
 import { PageTransitionProvider } from "~/providers/page-transition-provider";
+import { QueryProvider } from "~/providers/query-provider";
+import { SessionProvider } from "~/providers/session-provider";
 import { ThemeProvider } from "~/providers/theme-provider";
 import { ToastProvider } from "~/providers/toast-provider";
 import "./globals.css";
@@ -37,9 +39,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <InteractionSounds />
         <ThemeProvider>
           <ToastProvider>
-            <Suspense fallback={children}>
-              <PageTransitionProvider>{children}</PageTransitionProvider>
-            </Suspense>
+            <QueryProvider>
+              <SessionProvider>
+                <Suspense fallback={children}>
+                  <PageTransitionProvider>{children}</PageTransitionProvider>
+                </Suspense>
+              </SessionProvider>
+            </QueryProvider>
           </ToastProvider>
         </ThemeProvider>
       </body>

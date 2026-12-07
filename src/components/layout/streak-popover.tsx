@@ -5,6 +5,7 @@ import { Button } from "~/components/ui/button";
 import { GameIcon } from "~/components/ui/game-icon";
 import { CheckIcon } from "~/components/ui/icons";
 import { STREAK_MILESTONES } from "~/config/streak-milestones";
+
 import type { ProgressSummary } from "~/types/progress";
 
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
@@ -155,6 +156,8 @@ export function StreakPopover({ summary, onKeepStreak }: StreakPopoverProps) {
           </p>
         )}
       </div>
+
+
 
       {!activeToday && (
         <Button className="min-h-11 w-full text-[15px]" onClick={onKeepStreak}>

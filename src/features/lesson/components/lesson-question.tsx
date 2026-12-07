@@ -1,7 +1,7 @@
 import { DevyMood } from "~/components/devy";
 import { RichText } from "~/components/ui/rich-text";
 import type { Question } from "~/types/lesson";
-import { isFillQuestion, isQuestionCorrect, type Answer, type BlankAnswer } from "../lib/question-state";
+import { isFillQuestion, type Answer, type BlankAnswer } from "../lib/question-state";
 import { FillQuestionView } from "./fill-question";
 import { MultipleChoice } from "./multiple-choice";
 
@@ -21,15 +21,13 @@ type LessonQuestionProps = {
   question: Question;
   answer: Answer;
   checked: boolean;
-  // A wrong answer with an attempt left: a nudge, not the reveal.
+  // The last answer was wrong: a nudge to try again, never the reveal.
   retrying: boolean;
   onAnswer: (answer: Answer) => void;
   onAskDevy: () => void;
 };
 
 export function LessonQuestion({ question, answer, checked, retrying, onAnswer, onAskDevy }: LessonQuestionProps) {
-  const correct = checked && isQuestionCorrect(question, answer);
-
   return (
     <section className="grid w-full max-w-[720px] gap-8">
       <h1 className="m-0 text-[19px] font-semibold text-neutral-800 dark:text-night-ink">
@@ -55,29 +53,24 @@ export function LessonQuestion({ question, answer, checked, retrying, onAnswer, 
         </aside>
       )}
 
+      {/* A question is only checked once the server has called it right. */}
       {checked && (
-        <div
-          className={`rounded-2xl border px-5 py-3.5 ${
-            correct
-              ? "animate-answer-correct border-[#b6e3ca] bg-[#e7f6ee] dark:border-[#2b5540] dark:bg-[#16281f]"
-              : "animate-answer-wrong border-[#f5c6c2] bg-[#fdecea] dark:border-[#5c2f2b] dark:bg-[#2a1817]"
-          }`}
-        >
-          <strong className={`block text-sm ${correct ? "text-[#197a4b] dark:text-[#6ee7a8]" : "text-[#b3261e] dark:text-[#ffa8a2]"}`}>{correct ? "Correct" : "Not quite"}</strong>
-          <p className="m-0 mt-2 text-[15px] leading-[1.55] text-neutral-800 dark:text-night-ink">
-            <RichText content={question.explanation} />
-          </p>
+        <div className="animate-answer-correct rounded-2xl border border-[#b6e3ca] bg-[#e7f6ee] px-5 py-3.5 dark:border-[#2b5540] dark:bg-[#16281f]">
+          <strong className="block text-sm text-[#197a4b] dark:text-[#6ee7a8]">Correct</strong>
+          {question.explanation && (
+            <p className="m-0 mt-2 text-[15px] leading-[1.55] text-neutral-800 dark:text-night-ink">
+              <RichText content={question.explanation} />
+            </p>
+          )}
         </div>
       )}
 
-      {/* Devy takes a miss personally, at the question rather than the learner,
-          which is what makes the offer of help land instead of nag. */}
       {checked && (
         <aside className="flex items-center gap-3 rounded-xl border border-[#e7e7e7] bg-white px-4 py-2.5 max-tab:items-start dark:border-night-line dark:bg-[#262626]" aria-label="Get help from Devy">
-          <DevyMood mood={correct ? "neutral" : "annoyed"} className="size-9 flex-none" />
+          <DevyMood mood="neutral" className="size-9 flex-none" />
           <div className="min-w-0 flex-1">
-            <strong className="block text-sm text-neutral-800 dark:text-night-ink">{correct ? "Want the why?" : "That one catches people out."}</strong>
-            <p className="m-0 mt-0.5 text-[13px] leading-[1.4] text-ink-soft dark:text-night-soft">{correct ? "Devy can unpack why this answer works." : "Devy can walk you through it."}</p>
+            <strong className="block text-sm text-neutral-800 dark:text-night-ink">Want the why?</strong>
+            <p className="m-0 mt-0.5 text-[13px] leading-[1.4] text-ink-soft dark:text-night-soft">Devy can unpack why this answer works.</p>
           </div>
           <AskDevyButton onClick={onAskDevy} />
         </aside>

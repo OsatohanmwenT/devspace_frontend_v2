@@ -1,6 +1,7 @@
 // Draft contract, taken from the old app's `buildProfile`. To be agreed with
 // the backend; id-like fields get narrowed to unions once onboarding lands.
 export type Profile = {
+  plan?: "free" | "pro";
   branch: string | null;
   branchAnswer: string | null;
   role: string | null;

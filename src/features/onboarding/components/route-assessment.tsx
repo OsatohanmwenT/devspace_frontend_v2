@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "~/components/ui/button";
 import { BRANCH_TEST_QUESTIONS } from "../data/assessment-questions";
-import { useBuildIn } from "../hooks/use-build-in";
+import { CheckIcon } from "~/components/ui/icons";
 import type { BranchId, OptionValue, StageGroup } from "../types";
 import { AssessmentResult } from "./assessment-result";
 import { StepFrame } from "./step-frame";
@@ -26,21 +26,15 @@ export function RouteAssessment({ group, groups, branch, onUse, onExit }: RouteA
   const [answers, setAnswers] = useState<number[]>([]);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [result, setResult] = useState<{ score: number; group: StageGroup } | null>(null);
-  const rootRef = useRef<HTMLElement>(null);
   const questions = BRANCH_TEST_QUESTIONS[branch as BranchId] ?? BRANCH_TEST_QUESTIONS.web;
   const question = questions[questionIndex];
   const isLastQuestion = questionIndex === questions.length - 1;
-  const answeredAll = answers.length === questions.length && answers.every((a) => a !== undefined);
-
-  useBuildIn(rootRef, result ? "result" : "quiz");
-
   function answer(optionIndex: number) {
     setAnswers((current) => {
       const next = [...current];
       next[questionIndex] = optionIndex;
       return next;
     });
-    if (!isLastQuestion) setQuestionIndex((current) => current + 1);
   }
 
   // Moves the starting point a phase up for a perfect score and a phase back
@@ -66,38 +60,10 @@ export function RouteAssessment({ group, groups, branch, onUse, onExit }: RouteA
     setQuestionIndex(0);
   }
 
-  return (
-    <section
-      ref={rootRef}
-      className="grid w-full max-w-[620px] justify-items-center gap-5"
-      aria-labelledby="route-test-title"
-    >
-      <div className="grid justify-items-center gap-2 text-center">
-        <p data-build data-build-order="0" className="m-0 text-sm font-medium text-blue-600 dark:text-blue-400">
-          {result ? "Route placement" : "Route assessment"}
-        </p>
-        <h1
-          data-build
-          data-build-order="1"
-          id="route-test-title"
-          className="m-0 font-display text-[clamp(26px,3.4vw,34px)] font-medium"
-        >
-          {result ? "Your recommended starting point" : `Test out of ${group.label}`}
-        </h1>
-        <p
-          data-build
-          data-build-order="2"
-          className="text-muted m-0 max-w-[48ch] text-[15px] leading-normal"
-        >
-          {result
-            ? result.score < questions.length - 1
-              ? "A couple of these are worth another look, so we moved your starting point a bit earlier."
-              : "Based on your answers, this is the best place to begin."
-            : `Answer ${questions.length} questions and we will place you at the right point in this route.`}
-        </p>
-      </div>
-
-      {result ? (
+  if (result) {
+    return (
+      <section className="grid w-full max-w-[520px] gap-5 text-center">
+        <h1 className="font-display text-2xl font-medium">You’re ready for</h1>
         <AssessmentResult
           score={result.score}
           total={questions.length}
@@ -105,54 +71,53 @@ export function RouteAssessment({ group, groups, branch, onUse, onExit }: RouteA
           onUse={() => onUse(result.group.stages[0].value)}
           onRetry={retry}
         />
-      ) : (
-        <div className="grid w-full gap-3">
-          <p data-build data-build-order="3" className="text-muted m-0 text-center text-[13px] font-medium">
-            Question {questionIndex + 1} of {questions.length}
-          </p>
-          {/* Each question is its own screen inside the card: the swap runs on
-              the card only, so the heading above stays put. */}
-          <StepFrame stepKey={`q-${questionIndex}`} className="w-full">
-            <div
-              role="group"
-              aria-labelledby={`route-question-${questionIndex}`}
-              className="grid gap-2 rounded-2xl border border-neutral-200 bg-white p-4 dark:border-neutral-700 dark:bg-neutral-900"
-            >
-              <p id={`route-question-${questionIndex}`} className="m-0 px-1 text-sm font-medium">
-                {questionIndex + 1}. {question.prompt}
-              </p>
-              {question.options.map((option, optionIndex) => {
-                const selected = answers[questionIndex] === optionIndex;
+      </section>
+    );
+  }
 
-                return (
-                  <button
-                    data-cuelume-toggle
-                    key={option}
-                    type="button"
-                    className={`focus-ring min-h-11 rounded-xl border px-4 text-left text-sm font-medium transition-colors ${
-                      selected
-                        ? "border-blue-600 bg-blue-600/10 dark:border-blue-400 dark:bg-blue-400/15"
-                        : "border-neutral-300 hover:border-blue-600 dark:border-neutral-700 dark:hover:border-blue-400"
-                    }`}
-                    aria-pressed={selected}
-                    onClick={() => answer(optionIndex)}
-                  >
-                    {option}
-                  </button>
-                );
-              })}
-            </div>
-          </StepFrame>
-          {isLastQuestion && (
-            <Button className="min-h-[52px] w-full text-[15px]" disabled={!answeredAll} onClick={finish}>
-              See my route placement
-            </Button>
-          )}
-          <button type="button" className={TEXT_BUTTON} onClick={onExit}>
-            Back to route options
-          </button>
+  return (
+    <section className="grid w-full max-w-[560px] gap-5" aria-labelledby="route-test-title">
+      <div aria-live="polite" aria-atomic="true">
+        <p className="mb-3 text-sm font-medium text-blue-600 dark:text-blue-400">
+          Knowledge check · {questionIndex + 1} of {questions.length}
+        </p>
+        <h1 id="route-test-title" className="font-display text-[clamp(22px,3vw,28px)] leading-tight font-medium text-balance">
+          {question.prompt}
+        </h1>
+      </div>
+      <StepFrame stepKey={String(questionIndex)} className="w-full">
+        <div role="group" aria-labelledby="route-test-title" className="grid gap-2.5">
+          {[...question.options, "I’m not sure"].map((option, index) => {
+            const selected = answers[questionIndex] === index;
+            return (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => answer(index)}
+                className={`focus-ring flex min-h-[54px] items-center gap-3 rounded-xl border px-4 py-3 text-left text-[15px] font-medium transition-colors hover:border-[#6699ec] ${selected
+                  ? "border-[#6699ec] bg-[#e4eaf4] dark:bg-[#253454]"
+                  : "border-[#e1e1e1] bg-[#f5f5f5] dark:border-night-line dark:bg-[#29292c]"}`}
+              >
+                <span aria-hidden="true" className={`grid size-7 shrink-0 place-items-center rounded-lg text-sm ${selected ? "bg-brand text-white" : "bg-white text-neutral-600 dark:bg-[#404045] dark:text-night-ink"}`}>
+                  {selected ? <CheckIcon className="size-4" /> : index === question.options.length ? "?" : String.fromCharCode(65 + index)}
+                </span>
+                {option}
+              </button>
+            );
+          })}
         </div>
-      )}
+      </StepFrame>
+      <Button
+        className="min-h-[52px] text-[15px]"
+        disabled={answers[questionIndex] === undefined}
+        onClick={isLastQuestion ? finish : () => setQuestionIndex(questionIndex + 1)}
+      >
+        {isLastQuestion ? "See my result" : "Next question"}
+      </Button>
+      <button type="button" className={TEXT_BUTTON + " min-h-11"} onClick={onExit}>
+        Pick my starting point instead
+      </button>
     </section>
   );
 }

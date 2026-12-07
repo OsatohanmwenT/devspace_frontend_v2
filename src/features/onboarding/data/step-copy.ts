@@ -26,17 +26,16 @@ export const STEP_COPY: Partial<
     subtitle: "Not sure? Pick “Help me choose” and we’ll ask a different way.",
   },
   experience: {
-    title: "Where are you starting from?",
-    subtitle:
-      "Be honest — it only affects where we begin, not what you can reach.",
+    title: "How much experience do you have?",
+    subtitle: "",
   },
   javascript_experience: {
     title: "How familiar are you with JavaScript?",
     subtitle:
-      "This helps us decide whether it is useful to choose a framework yet.",
+      "",
   },
   starting_point: {
-    title: "Where would you like to start?",
+    title: "Where would you like to begin?",
     subtitle: "Skip ahead if the early material is already familiar.",
   },
   project_interest: {

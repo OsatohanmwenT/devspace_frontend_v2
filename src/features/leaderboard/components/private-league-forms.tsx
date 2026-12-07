@@ -6,7 +6,7 @@ import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Drawer } from "~/components/ui/drawer";
 import { LEAGUE_EMOJIS, LEAGUE_KINDS } from "~/config/private-leagues";
-import type { PrivateLeague, PrivateLeagueData, PrivateLeaguesData } from "~/types/private-leagues";
+import type { PrivateLeague, PrivateLeaguesData } from "~/types/private-leagues";
 import { createPrivateLeague, joinPrivateLeague, updatePrivateLeague } from "../api/private-leagues-api";
 
 const FIELD = "rounded-xl border border-[#e1e1e1] bg-white px-3.5 py-3 text-[15px] text-neutral-800 outline-none focus-visible:border-blue-500 dark:border-night-line dark:bg-[#1f1f1f] dark:text-night-ink";
@@ -52,7 +52,7 @@ export function CreateLeagueDrawer({ onClose, onComplete }: LeagueFormProps) {
               <Checkbox id={organizerId} checked={organizerOnly} onCheckedChange={(checked) => setOrganizerOnly(checked === true)} aria-describedby={`${organizerId}-description`} className="mt-0.5" />
               <div className="grid gap-0.5">
                 <label htmlFor={organizerId} className="cursor-pointer text-[13px] font-medium text-neutral-800 dark:text-night-ink">I’m organizing, not competing</label>
-                <p id={`${organizerId}-description`} className="text-xs text-ink-soft dark:text-night-soft">For teachers and organizers: you run the league and see the dashboard, but you’re not on the board.</p>
+                <p id={`${organizerId}-description`} className="text-xs text-ink-soft dark:text-night-soft">For teachers and organizers: you run the league, but you’re not on the board.</p>
               </div>
             </div>
           )}
@@ -94,7 +94,7 @@ export function JoinLeagueDrawer({ onClose, onComplete, initialCode }: LeagueFor
   );
 }
 
-export function LeagueSettingsDrawer({ league, onClose, onUpdate }: { league: PrivateLeagueData; onClose: () => void; onUpdate: (data: PrivateLeaguesData) => void }) {
+export function LeagueSettingsDrawer({ league, onClose, onUpdate }: { league: PrivateLeague; onClose: () => void; onUpdate: (data: PrivateLeaguesData) => void }) {
   const [name, setName] = useState(league.name);
   const [removing, setRemoving] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
@@ -111,7 +111,7 @@ export function LeagueSettingsDrawer({ league, onClose, onUpdate }: { league: Pr
         </form>
         <div className="grid gap-2">
           <span className={LABEL}>Members</span>
-          <p className="text-[13px] text-ink-soft dark:text-night-soft">{league.openSpots} open spots — share the code to fill them. Removing someone opens their spot; it stays open until a friend joins with the code.</p>
+          <p className="text-[13px] text-ink-soft dark:text-night-soft">{league.openSpots} open spots — share the code to fill them. Removing someone opens their spot, and they can’t rejoin with the code.</p>
           <ul className="grid gap-1.5">
             {league.standings.filter((entry) => !entry.isCurrentUser).map((entry) => <li key={entry.id} className="flex items-center gap-3 py-1.5"><Avatar seed={entry.id} size="sm" /><span className="min-w-0 flex-1 truncate text-[13px] text-neutral-800 dark:text-night-ink">{entry.name}</span>{removing === entry.id ? <span className="flex gap-2"><button type="button" className="text-xs font-semibold text-red-600 dark:text-red-400" onClick={async () => { await update({ removeMember: entry.id }); setRemoving(null); }}>Yes, remove</button><button type="button" className="text-xs text-ink-soft dark:text-night-soft" onClick={() => setRemoving(null)}>Cancel</button></span> : <button type="button" className="rounded-lg border border-line px-2.5 py-1.5 text-xs text-ink-soft dark:border-night-line dark:text-night-soft" onClick={() => setRemoving(entry.id)}>Remove</button>}</li>)}
           </ul>

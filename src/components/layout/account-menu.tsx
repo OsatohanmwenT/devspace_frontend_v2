@@ -1,10 +1,14 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 import { useDismiss } from "~/hooks/use-dismiss";
 import { useTheme } from "~/hooks/use-theme";
+import { GEMS_KEY, getGemBalance } from "~/lib/api/rewards-api";
+import { useSession } from "~/providers/session-provider";
 import { useToast } from "~/providers/toast-provider";
+import { AnimatedGemIcon } from "./animated-stat-icons";
 
 const ITEM =
   "focus-ring flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-medium text-neutral-800 hover:bg-blue-50 dark:text-night-ink dark:hover:bg-[#262b34]";
@@ -33,6 +37,9 @@ export function AccountMenu() {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const { theme, setTheme } = useTheme();
   const toast = useToast();
+  const session = useSession();
+  // The server's gem balance, for signed-in learners only.
+  const gems = useQuery({ queryKey: GEMS_KEY, queryFn: getGemBalance, enabled: session.state.status === "authenticated" });
 
   useDismiss(open, () => setOpen(false), menuRef, buttonRef);
   const close = () => setOpen(false);
@@ -63,6 +70,15 @@ export function AccountMenu() {
           role="menu"
           className="absolute top-14 right-[max(22px,calc((100vw-1160px)/2))] z-[5] grid min-w-[216px] gap-0.5 rounded-[14px] border border-line bg-white p-2 shadow-[0_18px_44px_rgba(20,20,20,0.14)] max-[680px]:right-[18px] dark:border-night-line dark:bg-night-card dark:shadow-[0_18px_44px_rgba(0,0,0,0.42)]"
         >
+          {gems.data && (
+            <>
+              <p className="m-0 flex min-h-11 items-center gap-3 px-3 text-[15px] font-semibold text-neutral-800 dark:text-night-ink">
+                <AnimatedGemIcon className="size-[17px] text-blue-400" />
+                {gems.data.gems} {gems.data.gems === 1 ? "gem" : "gems"}
+              </p>
+              <div className="my-1 border-t border-line dark:border-night-line" role="separator" />
+            </>
+          )}
           <Link href="/profile" role="menuitem" className={ITEM} onClick={close}>
             <span className="grid size-5 place-items-center text-[17px]" aria-hidden="true">♙</span>
             Profile
@@ -110,20 +126,38 @@ export function AccountMenu() {
             Help / Report a problem
           </button>
           <div className="my-1 border-t border-line dark:border-night-line" role="separator" />
-          <button
-            type="button"
-            role="menuitem"
-            className={ITEM}
-            onClick={() => {
-              toast("Signed out");
-              close();
-            }}
-          >
-            <Glyph>
-              <path d="M10 5H5v14h5M14 8l4 4-4 4M9 12h9" />
-            </Glyph>
-            Sign out
-          </button>
+          {session.state.status === "authenticated" && (
+            <button
+              type="button"
+              role="menuitem"
+              className={ITEM}
+              onClick={() => {
+                close();
+                session.signOut();
+              }}
+            >
+              <Glyph>
+                <path d="M10 5H5v14h5M14 8l4 4-4 4M9 12h9" />
+              </Glyph>
+              Sign out
+            </button>
+          )}
+          {session.state.status === "anonymous" && (
+            <button type="button" role="menuitem" className={ITEM} onClick={() => session.signIn()}>
+              <Glyph>
+                <path d="M14 5h5v14h-5M10 8l-4 4 4 4M15 12H6" />
+              </Glyph>
+              Sign in
+            </button>
+          )}
+          {session.state.status === "unavailable" && (
+            <button type="button" role="menuitem" className={`${ITEM} opacity-60`} onClick={session.retry}>
+              <Glyph>
+                <path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5" />
+              </Glyph>
+              Sign-in unavailable. Retry
+            </button>
+          )}
         </div>
       )}
     </>

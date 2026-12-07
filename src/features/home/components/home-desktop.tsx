@@ -6,7 +6,6 @@ import { getGreeting } from "../lib/greeting";
 import { CourseCard } from "./course-card";
 import { DashboardCard } from "./dashboard-card";
 import { PortfolioCard } from "./portfolio-card";
-import { PremiumOffer } from "./premium-offer";
 
 type HomeDesktopProps = {
   data: HomeData;
@@ -70,7 +69,6 @@ export function HomeDesktop({ data, actions, promptBar, composing, stage }: Home
           {promptBar}
         </section>
       </div>
-      <PremiumOffer />
     </div>
   );
 }

@@ -1,7 +1,9 @@
 "use client";
 
 import { AnimatePresence } from "motion/react";
+import Link from "next/link";
 import { useRef, useState } from "react";
+import { Button } from "~/components/ui/button";
 import { useBreakpoint } from "~/hooks/use-breakpoint";
 import { useLoad } from "~/hooks/use-load";
 import type { HomeData } from "~/types/home";
@@ -12,6 +14,7 @@ import { buildSuggestions } from "../lib/compose-suggestions";
 import { ComposeStage } from "./compose-stage";
 import { HomeCarousel } from "./home-carousel";
 import { HomeDesktop } from "./home-desktop";
+import { HomeNotice } from "./home-notice";
 import { PromptBar } from "./prompt-bar";
 
 function HomeContent({ data }: { data: HomeData }) {
@@ -71,6 +74,25 @@ function HomeContent({ data }: { data: HomeData }) {
 
 export function HomeView() {
   const home = useLoad(getHome);
+
+  if (home.status === "error") {
+    return (
+      <HomeNotice title="We can’t reach DevSpace right now" text="Check your connection and try again.">
+        <Button className="mt-2 min-h-11 px-6" onClick={() => window.location.reload()}>
+          Try again
+        </Button>
+      </HomeNotice>
+    );
+  }
   if (home.status !== "ready" || !home.data) return null;
+  if (!home.data.courses[0]) {
+    return (
+      <HomeNotice title="No path yet" text="Pick a path to start learning.">
+        <Link href="/paths" className="mt-2">
+          <Button className="min-h-11 px-6">Explore paths</Button>
+        </Link>
+      </HomeNotice>
+    );
+  }
   return <HomeContent data={home.data} />;
 }

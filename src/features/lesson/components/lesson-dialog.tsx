@@ -64,7 +64,7 @@ export function LessonDialog({ title, eyebrow, body, leaveTone = "danger", media
           <button
             ref={stay}
             type="button"
-            className="focus-ring min-h-14 rounded-2xl bg-[#2563eb] px-5 text-[15px] font-semibold tracking-[0.06em] text-white uppercase shadow-[0_5px_0_#1d4ed8] hover:bg-[#3b82f6] active:translate-y-1 active:shadow-none"
+            className="focus-ring min-h-14 rounded-2xl bg-brand px-5 text-[15px] font-semibold tracking-[0.06em] text-white uppercase shadow-[0_5px_0_var(--color-brand-deep)] hover:bg-brand-soft active:translate-y-1 active:shadow-none"
             onClick={onStay}
           >
             {stayLabel}

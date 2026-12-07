@@ -80,7 +80,7 @@ export function OnboardingFlow({ onComplete }: { onComplete: (profile: Profile) 
       <QuestionScreen
         stepId={step.id}
         title={title}
-        subtitle={subtitle}
+        subtitle={step.id === "experience" ? roleLabel : subtitle}
         devyClip={QUESTION_DEVY_CLIPS[step.id as keyof typeof QUESTION_DEVY_CLIPS]}
       >
         {step.id === "project_interest" ? (
@@ -100,7 +100,7 @@ export function OnboardingFlow({ onComplete }: { onComplete: (profile: Profile) 
   return (
     <MotionConfig reducedMotion="user">
       <section
-        className="relative grid h-dvh grid-rows-[56px_minmax(0,1fr)_96px] overflow-hidden"
+        className="relative grid h-dvh grid-rows-[56px_minmax(0,1fr)_auto] overflow-hidden"
         aria-label="Set up your learning"
       >
         <OnboardingHeader
@@ -130,11 +130,11 @@ export function OnboardingFlow({ onComplete }: { onComplete: (profile: Profile) 
 
             {screen === "placement" && flow.placement && (
               <PlacementRecommendation
+                branch={branch}
                 placement={flow.placement}
                 explanation={explainPlacement(answers, flow.placement, roleLabel)}
                 onStartLearning={() => flow.acceptPlacement(String(flow.placement?.value))}
                 onReviewRoute={flow.reviewRoute}
-                onChangeCareer={flow.changeCareer}
                 onTestLevel={flow.testLevel}
               />
             )}
@@ -155,7 +155,8 @@ export function OnboardingFlow({ onComplete }: { onComplete: (profile: Profile) 
             {screen === "route" && (
               <RouteReview
                 groups={getStageGroups(flow.options)}
-                notSureOption={flow.options.find((option) => option.value === "not_sure")}
+                onChangeCareer={flow.changeCareer}
+                onAccept={flow.acceptPlacement}
                 value={flow.value}
                 placement={flow.recommendedPlacement}
                 branch={branch}
@@ -173,14 +174,14 @@ export function OnboardingFlow({ onComplete }: { onComplete: (profile: Profile) 
             (not just faded) so the last visible rows read as a crowd with more
             behind it. The blur ramps in through the mask, so it never draws a
             hard line across an option. */}
-        {hasMoreBelow && (
+        {hasMoreBelow && !flow.isRouteAssessment && screen !== "placement" && (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-24 z-10 h-28 bg-linear-to-b from-transparent to-canvas/85 backdrop-blur-[5px] [mask-image:linear-gradient(to_bottom,transparent,black_60%)] dark:to-night/85"
           />
         )}
 
-        <footer className="flex items-center justify-center px-6 pb-5 max-[680px]:px-4">
+        <footer className={flow.isRouteAssessment || screen === "placement" ? "hidden" : "flex h-24 items-center justify-center px-6 pb-5 max-[680px]:px-4"}>
           {flow.hasFooter && (
             <Button
               className="min-h-[52px] w-[min(100%,520px)] text-[15px]"

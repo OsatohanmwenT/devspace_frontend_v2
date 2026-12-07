@@ -27,16 +27,16 @@ export const motivationOptions: Option[] = [
 // `rung` is explicit so placement never has to infer an ordering across what
 // are really three different axes (tooling, shipping, professional context).
 export const experienceOptions: RungOption[] = [
-  { value: "complete_beginner", label: "Complete beginner", rung: 1 },
+  { value: "complete_beginner", label: "I’m completely new", rung: 1 },
   { value: "watched_tutorials", label: "I’ve watched tutorials", rung: 1 },
   {
     value: "tried_small_exercises",
-    label: "I’ve tried small exercises",
+    label: "I’ve tried the basics",
     rung: 2,
   },
   {
     value: "built_small_projects",
-    label: "I’ve built small projects",
+    label: "I’ve built a few projects",
     rung: 3,
   },
   {
@@ -47,7 +47,7 @@ export const experienceOptions: RungOption[] = [
   },
   {
     value: "built_used_by_others",
-    label: "I’ve built something people used",
+    label: "I’ve built something others use",
     rung: 4,
   },
   {

@@ -4,6 +4,7 @@ const SIZES = {
   sm: "size-7",
   md: "size-10",
   lg: "size-14",
+  xl: "size-[108px] max-tab:size-[88px]",
 };
 
 // A generated avatar, seeded by anything stable (a rival's id, a learner's id),

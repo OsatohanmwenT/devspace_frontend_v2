@@ -1,72 +1,33 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Concept, LessonReward } from "~/types/lesson";
 import type { FlowStep } from "../lib/lesson-flow";
-import { clearIncorrectBlanks, isFillQuestion, isQuestionComplete, isQuestionCorrect, type Answer, type BlankAnswer } from "../lib/question-state";
+import { isQuestionComplete, type Answer } from "../lib/question-state";
 
-// A wrong answer gets one retry with coaching before the explanation reveals:
-// enough to correct a slip without turning every miss into a guessing game.
-const MAX_ATTEMPTS = 2;
 // How many right first tries in a row start to feel like a streak.
 export const STREAK_THRESHOLD = 3;
 
 type StepState = {
   answer?: Answer;
-  // Resolved: correct, or the attempt cap was reached. Not merely "Check was pressed".
+  // The server said the answer is right. A wrong answer is never "checked":
+  // the server does not reveal the right one, so the learner tries again.
   checked?: boolean;
   attempts?: number;
   code?: string;
   completed?: boolean;
 };
 
-// `finished` is set once the lesson has been recorded, so a refresh on the last
-// screen keeps what it paid instead of asking again.
+// Where the learner is on screen. Progress that counts lives on the server; this
+// is only the current view of it, so nothing is saved in the browser.
 type Session = { stepIndex: number; steps: Record<string, StepState>; streak: number; startedAt: number; assisted?: boolean; finished?: { reward: LessonReward; seconds: number } };
 
-export type CheckOutcome = "correct" | "wrong" | "retry";
+export type CheckOutcome = "correct" | "retry";
 
-const storageKey = (lessonId: string) => `devspace-lesson-session:${lessonId}`;
-
-// A lesson left half-done picks up where it stopped.
-function loadSession(lessonId: string, flowLength: number): Session {
-  const empty: Session = { stepIndex: 0, steps: {}, streak: 0, startedAt: Date.now() };
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey(lessonId)) ?? "null");
-    if (!saved) return empty;
-    return {
-      stepIndex: Math.min(Math.max(saved.stepIndex ?? 0, 0), flowLength - 1),
-      steps: saved.steps ?? {},
-      streak: saved.streak ?? 0,
-      startedAt: saved.startedAt ?? Date.now(),
-      assisted: saved.assisted,
-      finished: saved.finished,
-    };
-  } catch {
-    return empty;
-  }
-}
-
-export function clearSession(lessonId: string) {
-  try {
-    localStorage.removeItem(storageKey(lessonId));
-  } catch {
-    // Storage blocked: there was nothing saved to clear.
-  }
-}
-
-export function useLessonSession(lessonId: string, flow: FlowStep[]) {
-  const [session, setSession] = useState(() => loadSession(lessonId, flow.length));
+export function useLessonSession(flow: FlowStep[], startIndex: number) {
+  const [session, setSession] = useState<Session>(() => ({ stepIndex: startIndex, steps: {}, streak: 0, startedAt: Date.now() }));
   const step = flow[session.stepIndex];
   const state: StepState = (step && session.steps[step.id]) || {};
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(storageKey(lessonId), JSON.stringify(session));
-    } catch {
-      // Storage blocked: the lesson just will not resume.
-    }
-  }, [lessonId, session]);
 
   const patchStep = (patch: StepState, replace = false) =>
     setSession((current) => ({
@@ -80,36 +41,29 @@ export function useLessonSession(lessonId: string, flow: FlowStep[]) {
   const attempts = state.attempts ?? 0;
   const checked = state.checked ?? false;
 
-  // Records an attempt and says how it went, so the screen can react.
-  const checkQuestion = (): CheckOutcome | null => {
-    if (!isQuestion) return null;
-    const correct = isQuestionCorrect(step.question, state.answer);
+  // Records the server's verdict on the answer and says how it went, so the
+  // screen can react. A wrong answer clears the pick for another go.
+  const recordVerdict = (correct: boolean): CheckOutcome => {
     const nextAttempts = attempts + 1;
-
-    if (!correct && nextAttempts < MAX_ATTEMPTS) {
-      // A retry is left: clear only the wrong blanks, so a fill question does
-      // not undo what was already right.
-      const answer = isFillQuestion(step.question) && Array.isArray(state.answer) ? clearIncorrectBlanks(step.question, state.answer as BlankAnswer) : undefined;
-      patchStep({ answer, checked: false, attempts: nextAttempts }, true);
+    if (!correct) {
+      patchStep({ answer: undefined, checked: false, attempts: nextAttempts }, true);
+      setSession((current) => ({ ...current, streak: 0 }));
       return "retry";
     }
 
     // Only a clean first-try answer extends the in-a-row counter.
-    const firstTry = correct && nextAttempts === 1;
     patchStep({ checked: true, attempts: nextAttempts });
-    setSession((current) => ({ ...current, streak: firstTry ? current.streak + 1 : 0 }));
-    return correct ? "correct" : "wrong";
+    setSession((current) => ({ ...current, streak: nextAttempts === 1 ? current.streak + 1 : 0 }));
+    return "correct";
   };
 
   // Real tallies for the break-screen recap: never invented copy. Scoped to
   // one concept for a mid-lesson hand-off, to the whole flow for the finish.
   const recap = (concept?: Concept) => {
     const questions = flow.filter((flowStep) => flowStep.kind === "activity" && flowStep.type === "question" && (!concept || flowStep.concept === concept));
-    const correct = questions.filter((flowStep) => {
-      if (flowStep.kind !== "activity" || flowStep.type !== "question") return false;
-      const saved = session.steps[flowStep.id];
-      return saved?.checked && isQuestionCorrect(flowStep.question, saved.answer);
-    }).length;
+    // Right on the first try, which is the honest measure now that every
+    // question ends up right.
+    const correct = questions.filter((flowStep) => session.steps[flowStep.id]?.attempts === 1).length;
     return { correct, total: questions.length };
   };
 
@@ -133,7 +87,7 @@ export function useLessonSession(lessonId: string, flow: FlowStep[]) {
       attempts,
       canCheck: isQuestion && isQuestionComplete(step.question, state.answer),
       setAnswer: (answer: Answer) => patchStep({ answer, checked: false }),
-      check: checkQuestion,
+      recordVerdict,
     },
     editor: {
       code: state.code,

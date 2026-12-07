@@ -1,0 +1,205 @@
+{
+  "scope": "Synthetic request/response shapes only; IDs are not published content and answers imply no correctness.",
+  "onboarding_put": {
+    "contractVersion": "frontend-6819cfb-v1",
+    "profile": {
+      "branch": "data",
+      "branchAnswer": "data",
+      "role": "data_analyst",
+      "roleAnswer": "data_analyst",
+      "stack": null,
+      "javascriptExperience": null,
+      "frameworkDecision": null,
+      "motivation": "advance_career",
+      "experience": "complete_beginner",
+      "rung": 1,
+      "startingPoint": "excel_fundamentals",
+      "projectInterest": [
+        "dashboards"
+      ],
+      "immediateNeed": [
+        "learn_basics"
+      ],
+      "dailyMinutes": 10,
+      "pathId": "data-analyst",
+      "completedAt": "Thu Nov 19 2026"
+    },
+    "timezone": "Africa/Lagos"
+  },
+  "capabilities_complete_supported_set_only_advertise_implemented_features": {
+    "player_version": "0.1.0",
+    "packs": [
+      "core",
+      "data"
+    ],
+    "block_types": [
+      "before_after",
+      "callout",
+      "chart",
+      "code_walkthrough",
+      "comparison",
+      "data_table",
+      "diagram",
+      "heading",
+      "media_group",
+      "process_flow",
+      "prose",
+      "side_by_side",
+      "spreadsheet_grid",
+      "up_next"
+    ],
+    "interaction_types": [
+      "choice",
+      "table_select",
+      "classify",
+      "ordering",
+      "find_issues",
+      "code_exercise",
+      "formula_entry",
+      "external_proof"
+    ],
+    "runtimes": [
+      "sql",
+      "python",
+      "chart_renderer",
+      "spreadsheet"
+    ]
+  },
+  "attempt_post_by_interaction_type": {
+    "choice": {
+      "tile_version_id": "11111111-1111-4111-8111-111111111111",
+      "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "submission": {
+        "selected": [
+          "option_a"
+        ]
+      }
+    },
+    "table_select": {
+      "tile_version_id": "11111111-1111-4111-8111-111111111111",
+      "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "submission": {
+        "answers": {
+          "task_a": {
+            "row": {
+              "where": {
+                "order_id": 101
+              },
+              "occurrence": 0
+            },
+            "column": "amount"
+          }
+        }
+      }
+    },
+    "classify": {
+      "tile_version_id": "11111111-1111-4111-8111-111111111111",
+      "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "submission": {
+        "assignments": {
+          "item_a": "bucket_a"
+        }
+      }
+    },
+    "ordering": {
+      "tile_version_id": "11111111-1111-4111-8111-111111111111",
+      "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "submission": {
+        "order": [
+          "item_a",
+          "item_b"
+        ]
+      }
+    },
+    "find_issues": {
+      "tile_version_id": "11111111-1111-4111-8111-111111111111",
+      "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "submission": {
+        "flags": [
+          {
+            "location": {
+              "where": {
+                "order_id": 101
+              },
+              "occurrence": 0,
+              "column": "amount"
+            },
+            "category_id": "invalid"
+          }
+        ]
+      }
+    },
+    "code_exercise": {
+      "tile_version_id": "11111111-1111-4111-8111-111111111111",
+      "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "submission": {
+        "code": "print(1)"
+      }
+    },
+    "formula_entry": {
+      "tile_version_id": "11111111-1111-4111-8111-111111111111",
+      "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "submission": {
+        "formula": "=SUM(B2:B4)"
+      }
+    },
+    "external_proof": {
+      "tile_version_id": "11111111-1111-4111-8111-111111111111",
+      "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "submission": {
+        "evidence": [
+          {
+            "kind": "text",
+            "value": "Synthetic evidence example; replace with actual permitted evidence."
+          }
+        ],
+        "attested": true
+      }
+    }
+  },
+  "attempt_headers": {
+    "Content-Type": "application/json",
+    "Idempotency-Key": "replace-with-stable-request-uuid",
+    "X-CSRF-Token": "from-authenticated-session-endpoint"
+  },
+  "pending_attempt_response": {
+    "tile_version_id": "11111111-1111-4111-8111-111111111111",
+    "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "interaction_id": "interaction_example",
+    "attempt_id": "22222222-2222-4222-8222-222222222222",
+    "status": "pending",
+    "correct": null
+  },
+  "terminal_attempt_response_synthetic": {
+    "tile_version_id": "11111111-1111-4111-8111-111111111111",
+    "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "interaction_id": "interaction_example",
+    "attempt_id": "22222222-2222-4222-8222-222222222222",
+    "correct": true,
+    "feedback": null,
+    "created_at": "2026-11-19T12:00:00Z"
+  },
+  "step_acknowledgement_post": {
+    "tile_version_id": "11111111-1111-4111-8111-111111111111",
+    "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "attempts": {
+      "interaction_example": "22222222-2222-4222-8222-222222222222"
+    }
+  },
+  "progress_response": {
+    "tile_version_id": "11111111-1111-4111-8111-111111111111",
+    "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "tile_id": "tile_example",
+    "next_step": 0,
+    "completed_at": null
+  },
+  "gem_balance_response": {
+    "gems": 0
+  },
+  "anonymous_session_response": {
+    "authenticated": false,
+    "csrf_token": null,
+    "expires_at": null,
+    "identity": null
+  }
+}

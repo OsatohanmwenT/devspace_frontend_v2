@@ -20,21 +20,6 @@ export function isQuestionComplete(question: Question, answer: Answer) {
   return answer !== undefined;
 }
 
-export function isQuestionCorrect(question: Question, answer: Answer) {
-  if (isFillQuestion(question)) {
-    const blanks = Array.isArray(answer) ? answer : [];
-    return question.answers.every((expected, index) => question.options[blanks[index] ?? -1] === expected);
-  }
-  return answer === question.correctIndex;
-}
-
-// A wrong attempt with a retry left clears only the wrong blanks: a
-// correctly-filled blank stays put, so a retry does not undo progress the
-// learner already got right.
-export function clearIncorrectBlanks(question: FillQuestion, answer: BlankAnswer): BlankAnswer {
-  return answer.map((selected, blankIndex) => (selected !== undefined && question.options[selected] === question.answers[blankIndex] ? selected : undefined));
-}
-
 // Fills the first empty blank; returns the answer unchanged when all are taken.
 export function fillNextBlank(answer: BlankAnswer, optionIndex: number): BlankAnswer {
   const next = answer.findIndex((blank) => blank === undefined);

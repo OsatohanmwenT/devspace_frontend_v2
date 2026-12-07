@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1122" height="1402" viewBox="0 0 1122 1402" role="img" aria-labelledby="title">
+  <title id="title">Five soft pink and lavender background bubbles</title>
+  <defs>
+    <radialGradient id="upper-left-glow">
+      <stop stop-color="#e7a5f0" stop-opacity=".96"/>
+      <stop offset=".22" stop-color="#e49bf2" stop-opacity=".89"/>
+      <stop offset=".35" stop-color="#e299f5" stop-opacity=".76"/>
+      <stop offset=".47" stop-color="#dd94f3" stop-opacity=".51"/>
+      <stop offset=".59" stop-color="#d48ded" stop-opacity=".28"/>
+      <stop offset=".74" stop-color="#c671cf" stop-opacity=".11"/>
+      <stop offset=".88" stop-color="#aa558d" stop-opacity=".035"/>
+      <stop offset="1" stop-color="#aa558d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="top-glow">
+      <stop stop-color="#e2a0e8" stop-opacity=".85"/>
+      <stop offset=".17" stop-color="#dd99e7" stop-opacity=".77"/>
+      <stop offset=".33" stop-color="#d28de0" stop-opacity=".52"/>
+      <stop offset=".5" stop-color="#c07fce" stop-opacity=".29"/>
+      <stop offset=".67" stop-color="#ae74b6" stop-opacity=".14"/>
+      <stop offset=".84" stop-color="#a65ba7" stop-opacity=".035"/>
+      <stop offset="1" stop-color="#a65ba7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="upper-right-glow">
+      <stop stop-color="#e5a3f4" stop-opacity=".91"/>
+      <stop offset=".18" stop-color="#e49af3" stop-opacity=".85"/>
+      <stop offset=".37" stop-color="#db91ef" stop-opacity=".57"/>
+      <stop offset=".55" stop-color="#c885dd" stop-opacity=".24"/>
+      <stop offset=".74" stop-color="#af6fbf" stop-opacity=".06"/>
+      <stop offset=".91" stop-color="#ad68bb" stop-opacity=".008"/>
+      <stop offset="1" stop-color="#ad68bb" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lower-left-glow">
+      <stop stop-color="#e39fec" stop-opacity=".86"/>
+      <stop offset=".15" stop-color="#e09aeb" stop-opacity=".79"/>
+      <stop offset=".29" stop-color="#d891e7" stop-opacity=".6"/>
+      <stop offset=".44" stop-color="#cc89dd" stop-opacity=".42"/>
+      <stop offset=".58" stop-color="#bb7dca" stop-opacity=".21"/>
+      <stop offset=".87" stop-color="#996699" stop-opacity=".02"/>
+      <stop offset="1" stop-color="#996699" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lower-right-glow">
+      <stop stop-color="#e8a5ee" stop-opacity=".96"/>
+      <stop offset=".19" stop-color="#e7a2f2" stop-opacity=".89"/>
+      <stop offset=".29" stop-color="#e49af4" stop-opacity=".8"/>
+      <stop offset=".38" stop-color="#df92f5" stop-opacity=".64"/>
+      <stop offset=".48" stop-color="#e18ff6" stop-opacity=".45"/>
+      <stop offset=".6" stop-color="#d987f2" stop-opacity=".24"/>
+      <stop offset=".72" stop-color="#d285e8" stop-opacity=".09"/>
+      <stop offset=".84" stop-color="#cc66cc" stop-opacity=".02"/>
+      <stop offset="1" stop-color="#cc66cc" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse id="upper-left-bubble" cx="145" cy="287" rx="136" ry="135" fill="url(#upper-left-glow)"/>
+  <ellipse id="top-bubble" cx="683" cy="137" rx="48" ry="48" fill="url(#top-glow)"/>
+  <ellipse id="upper-right-bubble" cx="912" cy="317" rx="87" ry="86" fill="url(#upper-right-glow)"/>
+  <ellipse id="lower-left-bubble" cx="164" cy="920" rx="55" ry="56" fill="url(#lower-left-glow)"/>
+  <ellipse id="lower-right-bubble" cx="962" cy="920" rx="166" ry="172" fill="url(#lower-right-glow)"/>
+</svg>

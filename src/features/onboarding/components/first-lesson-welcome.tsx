@@ -42,7 +42,7 @@ export function FirstLessonWelcome({ pathTitle, lessonTitle, onBegin }: FirstLes
         <h1
           data-build
           data-build-order="1"
-          className="mt-3 mb-2 font-display text-[clamp(28px,4vw,38px)] leading-[1.14] font-semibold"
+          className="mt-3 mb-3 font-display text-[clamp(32px,5vw,46px)] leading-[1.1] font-bold"
         >
           Your first lesson is ready
         </h1>
