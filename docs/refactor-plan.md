@@ -38,7 +38,7 @@ No vanilla CSS is planned anywhere. If one case turns up I stop and ask first.
 | Known debt (from its own docs) | dead `AppSidebar` and `PathRoadmap`; `currentPath.cards` and `detailLevels` disconnected in `paths.js`; overlapping Devy components; arbitrary hex colours inline instead of tokens; dark-first CSS with `[data-theme=light]_&` overrides |
 
 Screens that exist today: Onboarding, Home, Paths (+ detail, custom builder, roadmap, guidebook), Lesson, Practice (+ warm-up, session), Leaderboard (leagues, private leagues, head-to-head, class space, payouts), Profile (+ edit, badges), Settings, Plans.
-Not built: Build, Assessments, Resources, Notifications, Landing page.
+Not built: Build, Assessments, Resources, Notifications.
 
 ## 2. What we are migrating to
 
@@ -431,7 +431,7 @@ features/plans/    components/ plans-view.tsx · plan-card.tsx · plan-type-togg
 
 ### Later (not scheduled)
 
-Build (guided projects), Assessments, Resources (under Paths), Notifications, Certificates, marketing landing page (research already in `devspace-landing-page-research.md`). Each becomes a new `features/<name>/` folder with its own route.
+Build (guided projects), Assessments, Resources (under Paths), Notifications, Certificates. The marketing landing page is built (`features/landing`, served at `/`). Each of the rest becomes a new `features/<name>/` folder with its own route.
 
 ---
 
