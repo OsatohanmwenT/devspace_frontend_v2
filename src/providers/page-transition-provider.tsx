@@ -13,9 +13,30 @@ type Transition = { origin: string; onCovered: () => void };
 const PageTransitionContext = createContext<((onCovered: () => void) => void) | null>(null);
 
 export function PageTransitionProvider({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
   const [transition, setTransition] = useState<Transition | null>(null);
-  const active = transition?.origin === pathname;
+
+  function startTransition(onCovered: () => void) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      onCovered();
+      return;
+    }
+    const origin = window.location.pathname;
+    setTransition((current) => current?.origin === origin ? current : { origin, onCovered });
+  }
+
+  return (
+    <PageTransitionContext.Provider value={startTransition}>
+      {children}
+      {transition && <PageWipe transition={transition} />}
+    </PageTransitionContext.Provider>
+  );
+}
+
+// Mounted only once a transition is asked for, so the pathname is never read while
+// prerendering. Reading it in the provider needs a Suspense boundary around the whole
+// app, and with the page as its own fallback large pages render (and animate in) twice.
+function PageWipe({ transition }: { transition: Transition }) {
+  const active = usePathname() === transition.origin;
 
   useEffect(() => {
     if (!active) return;
@@ -23,32 +44,21 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [active, transition]);
 
-  function startTransition(onCovered: () => void) {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      onCovered();
-      return;
-    }
-    setTransition((current) => current?.origin === pathname ? current : { origin: pathname, onCovered });
-  }
+  if (!active) return null;
 
   return (
-    <PageTransitionContext.Provider value={startTransition}>
-      {children}
-      {active && (
-        <div className="pointer-events-none fixed inset-0 z-[100] flex" aria-hidden="true">
-          {COLUMN_STARTS.map((start, index) => (
-            <span
-              key={index}
-              className="-mr-px h-full w-[calc(100%/18+1px)] flex-none origin-bottom animate-page-wipe bg-[#e8effa] dark:bg-[#1c1930]"
-              style={{
-                animationDelay: `${(start / 100) * DURATION_MS}ms`,
-                animationDuration: `${(1 - start / 100) * DURATION_MS}ms`,
-              }}
-            />
-          ))}
-        </div>
-      )}
-    </PageTransitionContext.Provider>
+    <div className="pointer-events-none fixed inset-0 z-[100] flex" aria-hidden="true">
+      {COLUMN_STARTS.map((start, index) => (
+        <span
+          key={index}
+          className="-mr-px h-full w-[calc(100%/18+1px)] flex-none origin-bottom animate-page-wipe bg-[#e8effa] dark:bg-[#1c1930]"
+          style={{
+            animationDelay: `${(start / 100) * DURATION_MS}ms`,
+            animationDuration: `${(1 - start / 100) * DURATION_MS}ms`,
+          }}
+        />
+      ))}
+    </div>
   );
 }
 

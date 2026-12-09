@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Rubik } from "next/font/google";
-import { Suspense } from "react";
 import { themeInitScript } from "~/lib/theme";
 import { PageTransitionProvider } from "~/providers/page-transition-provider";
 import { QueryProvider } from "~/providers/query-provider";
@@ -39,9 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ToastProvider>
             <QueryProvider>
               <SessionProvider>
-                <Suspense fallback={children}>
-                  <PageTransitionProvider>{children}</PageTransitionProvider>
-                </Suspense>
+                <PageTransitionProvider>{children}</PageTransitionProvider>
               </SessionProvider>
             </QueryProvider>
           </ToastProvider>
