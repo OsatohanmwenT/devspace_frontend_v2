@@ -101,7 +101,7 @@ export function LessonAudioDialog({ lesson, onClose }: { lesson: AudioLesson; on
                 else if (paused) { window.speechSynthesis.resume(); setPaused(false); }
                 else { window.speechSynthesis.pause(); setPaused(true); }
               }}
-              className="focus-ring grid size-14 flex-none place-items-center rounded-full bg-[#2563eb] text-white hover:bg-[#3b82f6]"
+              className="focus-ring grid size-14 flex-none place-items-center rounded-full bg-brand text-white hover:bg-brand-soft"
             >
               {playing && !paused ? <span className="text-xl">Ⅱ</span> : <span className="text-xl">▶</span>}
             </button>

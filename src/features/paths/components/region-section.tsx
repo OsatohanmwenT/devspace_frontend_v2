@@ -26,7 +26,7 @@ export function RegionSection({ region, lessonsBefore, pinned, selectedLessonId,
             : "border-[#eeeeeb] bg-white dark:border-night-line dark:bg-night-card"
         }`}
       >
-        <span className="relative z-1 text-[11px] font-bold tracking-[.1em] text-[#4169e1] uppercase dark:text-[#88bdf2]">{region.level.replace("Region", "Section")}</span>
+        <span className="relative z-1 text-[11px] font-bold tracking-[.1em] text-[#4169e1] uppercase dark:text-[#88bdf2]">{region.level}</span>
         <h2 id={`${region.id}-title`} className="relative z-1 text-base font-medium text-neutral-800 dark:text-night-ink">
           {region.title}
         </h2>

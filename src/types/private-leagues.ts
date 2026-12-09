@@ -5,32 +5,14 @@ export type PrivateLeague = {
   name: string;
   emoji: string;
   kind: "friends" | "class";
-  code: string;
-  ownerId?: "you" | null;
-  organizerOnly?: boolean;
-  memberRivalIds?: string[];
-  createdAt?: number;
-};
-
-export type LeagueMessage = { id: string; authorId: string; name: string; text: string; at: number };
-export type LeagueMessages = Record<string, Record<string, LeagueMessage[]>>;
-
-export type PrivateLeagueParticipant = LeaderboardEntry & {
-  daily: number[];
-  last7: number;
-  activeDays: number;
-  lastActive: number | null;
-};
-
-export type PrivateLeagueData = PrivateLeague & {
-  ownerId: "you" | null;
-  memberRivalIds: string[];
-  standings: PrivateLeagueParticipant[];
+  // Only the lead is sent the invite code, and only the lead changes settings.
+  code: string | null;
+  isLead: boolean;
+  // A class lead who runs the league without competing is not on the board.
+  organizerOnly: boolean;
   capacity: number;
   openSpots: number;
-  daysIn: number;
-  dailyTotals: number[];
-  leadId: string;
+  standings: LeaderboardEntry[];
 };
 
-export type PrivateLeaguesData = { leagues: PrivateLeagueData[]; messages: LeagueMessages; seasonIndex: number };
+export type PrivateLeaguesData = { leagues: PrivateLeague[] };

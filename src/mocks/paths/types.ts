@@ -15,6 +15,8 @@ export type Region = {
   level: string;
   title: string;
   summary: string;
+  // What the learner can do after the region.
+  goals?: string[];
   image: string;
   lessons: Lesson[];
 };

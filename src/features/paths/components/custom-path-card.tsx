@@ -13,7 +13,7 @@ const EXAMPLES = [
   "Prepare for a backend role at a fintech",
 ];
 
-// The door out of the catalogue, at the bottom of the list. It rotates its
+// Shown when no paths match the current filters. It rotates its
 // example so the prompt reads as "describe anything" rather than "pick one of
 // these five".
 export function CustomPathCard({ onCreate }: { onCreate: () => void }) {
@@ -50,7 +50,7 @@ export function CustomPathCard({ onCreate }: { onCreate: () => void }) {
         </p>
       </div>
       <Button className="min-h-[46px] flex-none px-5 text-sm font-semibold max-tab:w-full" onClick={onCreate}>
-        Create custom path
+        Create my own path
       </Button>
     </article>
   );

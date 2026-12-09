@@ -1,9 +1,15 @@
-import { buildMockHome } from "~/mocks/home";
-import { getMockProfile } from "~/mocks/profile";
+import { apiRequest } from "~/lib/api/api-client";
+import { isApiError } from "~/lib/api/api-error";
 import type { HomeData } from "~/types/home";
+import { mapHome, type BackendHome } from "../lib/map-home";
 
-// Mock-backed for now. When the backend exists, only this body changes.
+// Home as the server sees it. A learner with no saved account has no Home, so
+// that (and being signed out) returns null. Anything else is a real failure.
 export async function getHome(): Promise<HomeData | null> {
-  const profile = getMockProfile();
-  return profile ? buildMockHome(profile) : null;
+  try {
+    return mapHome(await apiRequest<BackendHome>("learners/me/home"));
+  } catch (error) {
+    if (isApiError(error, "PROFILE_NOT_FOUND") || (isApiError(error) && error.status === 401)) return null;
+    throw error;
+  }
 }

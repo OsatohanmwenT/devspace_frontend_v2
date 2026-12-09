@@ -25,7 +25,6 @@ export function ChipList({ options, value, onSelect }: ChipListProps) {
 
         return (
           <button
-            data-cuelume-toggle
             key={option.value}
             type="button"
             data-build

@@ -81,6 +81,7 @@ export function LessonCompleteSequence({ title, body, reward, accuracy, seconds,
       body={body}
       clip="lesson-complete"
       accentTitle
+      eyebrow="Lesson complete"
       pinAction
       markClassName="size-[184px] max-tab:size-[140px]"
       onExit={onExit}

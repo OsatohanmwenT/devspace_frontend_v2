@@ -203,7 +203,7 @@ export function DevyAssistant({ step, checked, profile, recentLines, lessonTitle
         />
         <button
           type="submit"
-          className="focus-ring grid size-10 flex-none place-items-center rounded-full bg-[#2563eb] text-white transition-[transform,background-color] duration-150 enabled:hover:-translate-y-px enabled:hover:bg-[#3b82f6] disabled:opacity-40"
+          className="focus-ring grid size-10 flex-none place-items-center rounded-full bg-brand text-white transition-[transform,background-color] duration-150 enabled:hover:-translate-y-px enabled:hover:bg-brand-soft disabled:opacity-40"
           disabled={!draft.trim()}
           aria-label="Send message to Devy"
         >

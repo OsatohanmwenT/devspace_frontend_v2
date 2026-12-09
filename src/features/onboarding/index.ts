@@ -10,3 +10,4 @@ export const Onboarding = dynamic(() => import("./components/onboarding"), {
 
 export { FirstLessonView } from "./components/first-lesson-view";
 export { getRoleLabelByValue } from "./lib/role-label";
+export { describeProfile } from "./lib/describe-profile";

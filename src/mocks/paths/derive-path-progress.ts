@@ -2,7 +2,7 @@ import type { Lesson, Path, Region } from "./types";
 
 type Completed = Record<string, { completedAt: string }>;
 
-export type DerivedLesson = Lesson & { derivedState: "completed" | "current" | "available" | "locked" };
+export type DerivedLesson = Lesson & { derivedState: "completed" | "current" | "available" };
 
 export type DerivedRegion = Omit<Region, "lessons"> & {
   index: number;
@@ -52,9 +52,7 @@ export function derivePathProgress(path: Path, completed: Completed = {}): Deriv
         ? "completed"
         : currentEntry?.lesson.id === lesson.id
           ? "current"
-          : regionIndex === currentRegionIndex
-            ? "available"
-            : "locked";
+          : "available";
       return { ...lesson, derivedState };
     });
     const lessonsCompleted = lessons.filter((lesson) => lesson.derivedState === "completed").length;

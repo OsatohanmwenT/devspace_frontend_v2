@@ -38,7 +38,6 @@ export function PathPreviewDialog({ path, isActive, onClose, onStart }: PathPrev
       >
         <button
           type="button"
-          data-cuelume-toggle
           onClick={onClose}
           aria-label="Close"
           className="focus-ring absolute top-3 right-3 z-1 grid size-9 place-items-center rounded-full bg-white/80 text-neutral-800 hover:bg-white dark:bg-black/40 dark:text-white dark:hover:bg-black/60"

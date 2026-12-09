@@ -1,7 +1,8 @@
 import type { Profile } from "~/types/profile";
 import type { MockProgress } from "./progress";
 import type { Path } from "./paths/types";
-import type { PrivateLeague, LeagueMessages } from "~/types/private-leagues";
+import type { NotificationPrefs } from "~/types/settings";
+import type { ProfileDetails } from "~/types/profile-details";
 
 // Stands in for the backend's database so the mock user survives a reload.
 // Client-only: it reads localStorage. Deleted along with mocks/ when the real
@@ -16,11 +17,8 @@ type MockDb = {
   pathHistory?: string[];
   // Intros the learner has already clicked through, by id.
   seenPageIntroductions?: Record<string, boolean>;
-  privateLeagues?: PrivateLeague[];
-  privateLeagueMessages?: LeagueMessages;
-  retiredPrivateLeagueCodes?: string[];
-  h2hRivalId?: string;
-  h2hRivalWeek?: number;
+  notificationPrefs?: NotificationPrefs;
+  profileDetails?: ProfileDetails;
 };
 
 const emptyDb: MockDb = { profile: null, progress: null };

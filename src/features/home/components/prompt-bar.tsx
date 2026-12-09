@@ -116,7 +116,7 @@ export function PromptBar({
             </button>
             <button
               type="submit"
-              className="focus-ring grid size-10 flex-none place-items-center rounded-full bg-blue-600 text-white transition-colors hover:bg-blue-700 dark:bg-blue-400 dark:hover:bg-blue-500"
+              className="focus-ring grid size-10 flex-none place-items-center rounded-full bg-brand text-white transition-colors hover:bg-brand-soft"
               aria-label="Send"
             >
               <svg className="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">

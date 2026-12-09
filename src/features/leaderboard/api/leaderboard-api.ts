@@ -1,85 +1,135 @@
 import { getDemoteCount, getLeague, getPromoteCount, LEAGUES } from "~/config/leagues";
-import { getAllTimeStandings, getRivalProfile, getStandings } from "~/mocks/leaderboard/league-sim";
-import { getSeasonIndex } from "~/mocks/leaderboard/season";
 import { readDb, writeDb } from "~/mocks/mock-db";
-import { getPath } from "~/mocks/paths/get-path";
-import { getMockProfile } from "~/mocks/profile";
-import { getMockProgress } from "~/mocks/progress";
+import { apiRequest } from "~/lib/api/api-client";
+import { isApiError } from "~/lib/api/api-error";
 import type { LeaderboardEntry, LeaderboardLeague, RivalProfile } from "~/types/leaderboard";
 
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-const WEEK_ANCHOR = new Date(2024, 0, 7, 23).getTime();
-const DEFAULT_RIVAL_ID = "priya-s";
+export const LEADERBOARD_KEY = ["leaderboard"];
+export const HEAD_TO_HEAD_KEY = ["head-to-head"];
 
-const currentWeek = () => Math.floor((Date.now() - WEEK_ANCHOR) / WEEK_MS);
+// The official league as the server sends it. `standings` is empty and `league`
+// absent until the learner has joined this season's cohort.
+type BackendStanding = Omit<LeaderboardEntry, "tag" | "role"> & { role: string; tag: "PRO" | null };
+type BackendBoard = {
+  enrolled: boolean;
+  standings: BackendStanding[];
+  tier?: number | null;
+  league?: LeaderboardLeague | null;
+};
+type BackendMatch = {
+  rival: BackendStanding;
+  user_score: number;
+  rival_score: number;
+  points: number | null;
+};
+type BackendHeadToHead = {
+  week_start: string;
+  week_end: string;
+  match: BackendMatch | null;
+  candidates: BackendStanding[];
+  record: HeadToHeadRecord;
+};
+type BackendCompetitor = {
+  streakDays: number;
+  conceptsWithCorrectEvidence: number;
+  conceptsMastered: number | null;
+  reinforcementChecks: number;
+  projectMilestones: number | null;
+  recentProof: string;
+};
 
 export type LeaderboardLadderTier = { id: string; name: string; color: string };
 
 export type LeaderboardData = {
+  // In this season's cohort. Until then there are no standings to show.
+  joined: boolean;
   seasonCoins: number;
-  seasonIndex: number;
-  pathId: string;
-  pathTitle: string;
   league: LeaderboardLeague;
   // Every league, and the index of the learner's own.
   ladder: LeaderboardLadderTier[];
   leagueIndex: number;
-  // This season's cohort, ranked.
   standings: LeaderboardEntry[];
-  // Lifetime standings, behind Pro.
-  allTime: LeaderboardEntry[];
-  seen: Record<string, boolean>;
-  h2hRivalId: string;
-  h2hLocked: boolean;
-  h2hTimeLeft: string;
 };
 
-export async function getLeaderboard(now: number): Promise<LeaderboardData | null> {
-  const profile = getMockProfile();
-  if (!profile) return null;
+export type HeadToHeadRecord = { points: number; wins: number; draws: number; losses: number };
 
-  const progress = getMockProgress();
-  const db = readDb();
-  const path = getPath(profile.pathId);
-  const leagueIndex = 0;
-  const league = getLeague(leagueIndex);
-  const seasonIndex = getSeasonIndex(now);
-  const role = `${path.title} path`;
-  const rivalLocked = db.h2hRivalWeek === currentWeek();
-  const weekEndsAt = WEEK_ANCHOR + (Math.floor((now - WEEK_ANCHOR) / WEEK_MS) + 1) * WEEK_MS;
-  const hoursLeft = Math.max(0, Math.floor((weekEndsAt - now) / 3_600_000));
+export type HeadToHeadData = {
+  // Echoed back when picking a rival, so a pick made after the week turns is refused.
+  weekStart: string;
+  timeLeft: string;
+  // Null until a rival has been picked for the week; a pick locks until the reset.
+  match: { rival: LeaderboardEntry; userCoins: number; rivalCoins: number } | null;
+  candidates: LeaderboardEntry[];
+  record: HeadToHeadRecord;
+};
+
+// Joining needs one verified lesson, so a learner who has not done one yet
+// stays off the board rather than failing the page.
+async function enroll(): Promise<BackendBoard | null> {
+  try {
+    return await apiRequest<BackendBoard>("leagues/current/enroll", { method: "POST" });
+  } catch (error) {
+    if (isApiError(error) && error.status === 409) return null;
+    throw error;
+  }
+}
+
+export async function getLeaderboard(): Promise<LeaderboardData> {
+  let board = await apiRequest<BackendBoard>("leagues/current");
+  if (!board.enrolled) board = (await enroll()) ?? board;
+
+  const leagueIndex = board.tier ?? 0;
+  const fallback = getLeague(leagueIndex);
 
   return {
-    seasonCoins: progress.seasonCoins,
-    seasonIndex,
-    pathId: profile.pathId,
-    pathTitle: path.title,
-    league: {
-      name: league.name,
-      color: league.color,
-      promoteCount: getPromoteCount(league),
-      demoteCount: getDemoteCount(league),
-    },
+    joined: board.enrolled,
+    seasonCoins: board.standings.find((entry) => entry.isCurrentUser)?.score ?? 0,
+    league: board.league ?? { name: fallback.name, color: fallback.color, promoteCount: getPromoteCount(fallback), demoteCount: getDemoteCount(fallback) },
     ladder: LEAGUES.map(({ id, name, color }) => ({ id, name, color })),
     leagueIndex,
-    standings: getStandings(seasonIndex, leagueIndex, progress.seasonCoins, now, role),
-    allTime: getAllTimeStandings(progress.xp, role),
-    seen: db.seenPageIntroductions ?? {},
-    h2hRivalId: rivalLocked ? (db.h2hRivalId ?? DEFAULT_RIVAL_ID) : DEFAULT_RIVAL_ID,
-    h2hLocked: rivalLocked,
-    h2hTimeLeft: `${Math.floor(hoursLeft / 24)}d ${hoursLeft % 24}h left`,
+    standings: board.standings,
   };
 }
 
-export async function getCompetitorProfile(rivalId: string, seasonIndex: number): Promise<RivalProfile> {
-  return getRivalProfile(rivalId, seasonIndex);
+const timeLeft = (endsAt: string, now: number) => {
+  const hours = Math.max(0, Math.floor((new Date(endsAt).getTime() - now) / 3_600_000));
+  return `${Math.floor(hours / 24)}d ${hours % 24}h left`;
+};
+
+const mapHeadToHead = ({ week_start, week_end, match, candidates, record }: BackendHeadToHead): HeadToHeadData => ({
+  weekStart: week_start,
+  timeLeft: timeLeft(week_end, Date.now()),
+  match: match && { rival: match.rival, userCoins: match.user_score, rivalCoins: match.rival_score },
+  candidates,
+  record,
+});
+
+export async function getHeadToHead(): Promise<HeadToHeadData> {
+  return mapHeadToHead(await apiRequest<BackendHeadToHead>("leagues/head-to-head"));
 }
+
+export async function chooseRival(rivalId: string, weekStart: string): Promise<HeadToHeadData> {
+  return mapHeadToHead(await apiRequest<BackendHeadToHead>("leagues/head-to-head", { method: "POST", body: { rival_id: rivalId, week_start: weekStart } }));
+}
+
+// What the server shares about a cohort member. Mastery and project counts are
+// only sent when they are known.
+export async function getCompetitorProfile(id: string): Promise<RivalProfile> {
+  const profile = await apiRequest<BackendCompetitor>(`leagues/current/competitors/${id}`);
+  return {
+    streakDays: profile.streakDays,
+    conceptsWithCorrectEvidence: profile.conceptsWithCorrectEvidence,
+    conceptsMastered: profile.conceptsMastered,
+    reinforcementChecks: profile.reinforcementChecks,
+    projectMilestones: profile.projectMilestones,
+    recentProof: profile.recentProof,
+  };
+}
+
+// Which page introductions the learner has dismissed. Only this device knows.
+export const getSeenIntroductions = async () => readDb().seenPageIntroductions ?? {};
 
 export function markLeaderboardIntroSeen(id: string) {
   const db = readDb();
   writeDb({ ...db, seenPageIntroductions: { ...db.seenPageIntroductions, [id]: true } });
-}
-
-export function saveH2hRival(id: string) {
-  writeDb({ ...readDb(), h2hRivalId: id, h2hRivalWeek: currentWeek() });
 }

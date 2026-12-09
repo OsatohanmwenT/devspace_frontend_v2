@@ -22,11 +22,16 @@
   --breakpoint-tab: 681px;
   --breakpoint-desk: 1201px;
 
+  /* The landing page's blue, for primary actions. */
+  --color-brand: #3b73f5;
+  --color-brand-deep: #2a52c4;
+  --color-brand-soft: #5b8cf8;
+
   --color-canvas: #fafaf8;
   --color-ink: #171717;
   --color-ink-soft: #686968;
   --color-line: #e8e6e1;
-  --color-night: #121214;
+  --color-night: #161618;
   --color-night-card: #1f1f1f;
   --color-night-ink: #f4f4f2;
   --color-night-soft: #9a9a9d;
@@ -67,6 +72,10 @@
   --animate-card-float: card-float 3.2s ease-in-out var(--idle-delay, 1.8s) infinite;
   --animate-sheen: sheen 4.5s ease-in-out var(--idle-delay, 1.8s) infinite;
   --animate-bolt-charge: bolt-charge 1.8s ease-in-out infinite;
+  --animate-auth-float: auth-float 7s ease-in-out infinite;
+  --animate-auth-glow: auth-glow 10s ease-in-out infinite;
+  --animate-flask-devy: flask-devy 5.5s ease-in-out infinite;
+  --animate-flask-bubble: flask-bubble 4s ease-in-out infinite;
 
   @keyframes devy-celebrate-in {
     0% { transform: scale(0.72) rotate(-8deg); opacity: 0; }
@@ -148,6 +157,13 @@
     from { opacity: 0; transform: translateY(8px); }
   }
 
+  /* Spins, and only shows once a load has taken long enough to notice. */
+  --animate-spinner: spin 0.8s linear infinite, spinner-in 200ms 300ms ease-out both;
+
+  @keyframes spinner-in {
+    from { opacity: 0; }
+  }
+
   @keyframes composer-in {
     from { opacity: 0; transform: translateY(6px); }
   }
@@ -221,6 +237,25 @@
     30%, 100% { translate: 120% 0; }
   }
 
+  /* The auth illustration hovers, and the lights behind it drift, both slowly enough to be felt more than seen. */
+  @keyframes auth-float {
+    50% { transform: translateY(-10px); }
+  }
+
+  /* Devy drifts in the liquid, and the bubbles in it bob a little out of step. */
+  @keyframes flask-devy {
+    50% { transform: translateY(-7px) rotate(-0.8deg); }
+  }
+
+  @keyframes flask-bubble {
+    50% { transform: translateY(-6px); }
+  }
+
+  @keyframes auth-glow {
+    0%, 100% { opacity: 0.55; transform: translate(0, 0) scale(1); }
+    50% { opacity: 1; transform: translate(8px, -12px) scale(1.12); }
+  }
+
   @keyframes bolt-charge {
     50% { transform: scale(1.04) rotate(-2deg); filter: brightness(1.12) drop-shadow(0 0 14px rgb(255 214 0 / 0.55)); }
   }
@@ -230,6 +265,12 @@
 /* A slim scrollbar everywhere. In the base layer so a utility such as
    [scrollbar-width:none] still wins where one is wanted. */
 @layer base {
+  /* Room for the scrollbar even when a page doesn't scroll, so a page
+     growing or shrinking (loading, errors) never shifts the header sideways. */
+  html {
+    scrollbar-gutter: stable;
+  }
+
   * {
     scrollbar-width: thin;
     scrollbar-color: rgb(0 0 0 / 0.22) transparent;
@@ -239,4 +280,3 @@
     scrollbar-color: rgb(255 255 255 / 0.22) transparent;
   }
 }
-

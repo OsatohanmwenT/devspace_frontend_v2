@@ -40,7 +40,6 @@ export function HeaderStats({ summary }: { summary: ProgressSummary }) {
       <div className="relative" ref={streakRef}>
         <button
           type="button"
-          data-cuelume-toggle
           className={`${CHIP} focus-ring cursor-pointer transition-colors ${streakAtRisk ? CHIP_AT_RISK : CHIP_IDLE}`}
           onClick={() => {
             setXpOpen(false);

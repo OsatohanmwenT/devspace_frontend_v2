@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ChevronLeftIcon } from "./icons";
+import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
 
 // Small in-page navigation: bold, neutral text with a chevron, in the same
 // language as the "My learning" back button. For links that sit above content,
@@ -12,6 +12,15 @@ export function BackLink({ children, onClick }: { children: ReactNode; onClick: 
     <button type="button" onClick={onClick} className={LINK}>
       <ChevronLeftIcon className="size-4 flex-none" />
       <span>{children}</span>
+    </button>
+  );
+}
+
+export function ForwardLink({ children, onClick }: { children: ReactNode; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className={LINK}>
+      <span>{children}</span>
+      <ChevronRightIcon className="size-4 flex-none" />
     </button>
   );
 }

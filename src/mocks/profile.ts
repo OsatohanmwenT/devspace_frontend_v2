@@ -5,7 +5,7 @@ export function getMockProfile(): Profile | null {
   return readDb().profile;
 }
 
-export function saveMockProfile(profile: Profile): Profile {
+export function saveMockProfile(profile: Profile | null): Profile | null {
   writeDb({ ...readDb(), profile });
   return profile;
 }

@@ -13,16 +13,11 @@ import { startingPointOptions } from "../data/starting-points";
 import { branchTriage, roleSubQuiz } from "../data/sub-quizzes";
 import type { AnswerKey, Answers, BranchId, Option, QuestionId, Step } from "../types";
 import {
-    getExperienceRung,
-    getJavascriptExperienceRung,
     resolveBranch,
     resolveLadderKey,
     resolveRole,
 } from "./resolve";
 
-// Below this rung there is nothing meaningful to place against, so the
-// starting-point question is skipped rather than shown with one sensible answer.
-const RUNG_REQUIRING_PLACEMENT = 2;
 
 // Which answer key a step writes.
 export const STEP_ANSWER_KEY: Partial<Record<string, AnswerKey>> = {
@@ -80,10 +75,7 @@ export function getVisibleSteps(answers: Answers = {}): Step[] {
   if (asksFramework) addQuestion("stack");
   if (asksFramework && answers.stack === "help_me_choose") addQuestion("stack_sub_quiz");
 
-  const placementRung = isFrontend
-    ? getJavascriptExperienceRung(answers.javascriptExperience)
-    : getExperienceRung(answers.experience);
-  if (role && placementRung >= RUNG_REQUIRING_PLACEMENT) addQuestion("starting_point");
+  if (role) steps.push({ id: "starting_point", type: "question" });
 
   addQuestion("project_interest");
   addQuestion("immediate_need");
@@ -114,7 +106,7 @@ export function getStepOptions(stepId: string, answers: Answers = {}): Option[] 
     case "stack_sub_quiz":
       return role ? (stackSubQuiz[role]?.options ?? []) : [];
     case "experience":
-      return experienceOptions;
+      return experienceOptions.filter(({ value }) => value !== "watched_tutorials" && value !== "pushed_to_platform" && value !== "worked_clients_teams");
     case "javascript_experience":
       return javascriptExperienceOptions;
     case "starting_point": {

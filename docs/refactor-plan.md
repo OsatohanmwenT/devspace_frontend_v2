@@ -414,12 +414,16 @@ Sub-phases: **8a** mock league backend (`mocks/leaderboard/`: league sim, rivals
 
 ### Phase 9 — Settings and Plans  `/settings`, `/plans`
 
+> **Profile (Phase 9 area, `/profile`) — view built:** hero with level and XP, stats, badges shelf and drawer (pinning saves), experience, milestones, skills, path, focus, contact, standing, quests. Editable fields (name, headline, links, availability, banner) sit in a mock store (`mocks/profile-details.ts`) until the backend contract is agreed. **Still to do:** edit modal, share dialog, public visitor view (`/profile?view=public`), photo and banner upload, projects.
+
 Old: `settings/*`, `plans/*`, `data/plans.js`, `lib/entitlements.js`.
 ```
 features/settings/ components/ settings-view.tsx · settings-section.tsx · settings-row.tsx
 features/plans/    components/ plans-view.tsx · plan-card.tsx · plan-type-toggle.tsx · perk-list.tsx   data/plans.ts   lib/premium.ts
 ```
 (Settings was orphaned in the old app — this phase makes it reachable.)
+
+> **Status: Settings built** at `/settings` (`features/settings/`): account, premium link, appearance, notifications, daily goal, sign out. The old Rewards/payout section is left out until Phase 8e has payouts to show. Plans is still to do.
 
 ### Phase 10 — Hardening
 

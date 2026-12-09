@@ -1,0 +1,919 @@
+{
+  "darkStickers": [
+    "accessibility",
+    "app-grid",
+    "bar-chart",
+    "brain",
+    "browser",
+    "bug",
+    "calendar",
+    "camera",
+    "chat",
+    "clapper",
+    "clipboard",
+    "cloud",
+    "code-file",
+    "comment",
+    "component",
+    "container",
+    "conveyor",
+    "css3",
+    "database",
+    "devices",
+    "embeddings",
+    "envelope",
+    "flask",
+    "flowchart",
+    "funnel",
+    "gantt",
+    "gauge",
+    "gear",
+    "git-branch",
+    "grid",
+    "hashtag",
+    "interview",
+    "jira",
+    "key",
+    "kotlin",
+    "layers",
+    "line-chart",
+    "loss-curve",
+    "magnifier",
+    "megaphone",
+    "merge",
+    "microphone",
+    "microservices",
+    "network",
+    "neural-net",
+    "padlock",
+    "palette",
+    "phone",
+    "plug",
+    "process",
+    "prototype",
+    "python",
+    "rag",
+    "ring-light",
+    "roadmap",
+    "robot",
+    "scatter",
+    "schema",
+    "scissors",
+    "server",
+    "shield",
+    "stack",
+    "table",
+    "target",
+    "terminal",
+    "timeline",
+    "tokens",
+    "typography",
+    "venn",
+    "warehouse",
+    "widget",
+    "wireframe",
+    "workflow"
+  ],
+  "paths": {
+    "frontend-developer": {
+      "badge": "browser",
+      "stickers": [
+        {
+          "name": "html5",
+          "title": "HTML5"
+        },
+        {
+          "name": "css3",
+          "title": "CSS3"
+        },
+        {
+          "name": "javascript",
+          "title": "JavaScript"
+        }
+      ],
+      "scene": [
+        "featured",
+        0.002,
+        0.002,
+        0.496,
+        0.329984375
+      ]
+    },
+    "backend-developer": {
+      "badge": "server",
+      "stickers": [
+        {
+          "name": "python",
+          "title": "Python"
+        },
+        {
+          "name": "database",
+          "title": "database"
+        },
+        {
+          "name": "server",
+          "title": "server"
+        }
+      ],
+      "scene": [
+        "featured",
+        0.502,
+        0.002,
+        0.496,
+        0.329984375
+      ]
+    },
+    "ai-application-developer": {
+      "badge": "chat",
+      "stickers": [
+        {
+          "name": "python",
+          "title": "Python"
+        },
+        {
+          "name": "chat",
+          "title": "chat"
+        },
+        {
+          "name": "rag",
+          "title": "rag"
+        }
+      ],
+      "scene": [
+        "featured",
+        0.002,
+        0.335984375,
+        0.496,
+        0.32803125
+      ]
+    },
+    "devops-engineer": {
+      "badge": "workflow",
+      "stickers": [
+        {
+          "name": "docker",
+          "title": "Docker"
+        },
+        {
+          "name": "git",
+          "title": "Git"
+        },
+        {
+          "name": "workflow",
+          "title": "workflow"
+        }
+      ],
+      "scene": [
+        "featured",
+        0.502,
+        0.335984375,
+        0.496,
+        0.32803125
+      ]
+    },
+    "ui-ux-designer": {
+      "badge": "wireframe",
+      "stickers": [
+        {
+          "name": "figma",
+          "title": "Figma"
+        },
+        {
+          "name": "wireframe",
+          "title": "wireframe"
+        },
+        {
+          "name": "prototype",
+          "title": "prototype"
+        }
+      ],
+      "scene": [
+        "featured",
+        0.002,
+        0.668015625,
+        0.496,
+        0.329984375
+      ]
+    },
+    "video-editor": {
+      "badge": "clapper",
+      "stickers": [
+        {
+          "name": "clapper",
+          "title": "clapper"
+        },
+        {
+          "name": "timeline",
+          "title": "timeline"
+        },
+        {
+          "name": "scissors",
+          "title": "scissors"
+        }
+      ],
+      "scene": [
+        "featured",
+        0.502,
+        0.668015625,
+        0.496,
+        0.329984375
+      ]
+    },
+    "machine-learning": {
+      "badge": "neural-net",
+      "stickers": [
+        {
+          "name": "neural-net",
+          "title": "neural net"
+        },
+        {
+          "name": "python",
+          "title": "Python"
+        },
+        {
+          "name": "loss-curve",
+          "title": "loss curve"
+        }
+      ],
+      "scene": [
+        "data",
+        0.002,
+        0.002,
+        0.496,
+        0.3290078125
+      ]
+    },
+    "data-scientist": {
+      "badge": "scatter",
+      "stickers": [
+        {
+          "name": "scatter",
+          "title": "scatter"
+        },
+        {
+          "name": "python",
+          "title": "Python"
+        },
+        {
+          "name": "flask",
+          "title": "Flask"
+        }
+      ],
+      "scene": [
+        "data",
+        0.502,
+        0.002,
+        0.496,
+        0.3290078125
+      ]
+    },
+    "database-developer": {
+      "badge": "schema",
+      "stickers": [
+        {
+          "name": "schema",
+          "title": "schema"
+        },
+        {
+          "name": "database",
+          "title": "database"
+        },
+        {
+          "name": "key",
+          "title": "key"
+        }
+      ],
+      "scene": [
+        "developer-skills",
+        0.502,
+        0.339890625,
+        0.496,
+        0.326078125
+      ]
+    },
+    "data-analyst": {
+      "badge": "excel",
+      "stickers": [
+        {
+          "name": "excel",
+          "title": "Excel"
+        },
+        {
+          "name": "bar-chart",
+          "title": "bar chart"
+        },
+        {
+          "name": "magnifier",
+          "title": "magnifier"
+        }
+      ],
+      "scene": [
+        "data",
+        0.002,
+        0.3350078125,
+        0.496,
+        0.3290078125
+      ]
+    },
+    "data-engineer": {
+      "badge": "conveyor",
+      "stickers": [
+        {
+          "name": "conveyor",
+          "title": "conveyor"
+        },
+        {
+          "name": "warehouse",
+          "title": "warehouse"
+        },
+        {
+          "name": "database",
+          "title": "database"
+        }
+      ],
+      "scene": [
+        "data",
+        0.502,
+        0.3350078125,
+        0.496,
+        0.3290078125
+      ]
+    },
+    "business-intelligence": {
+      "badge": "power-bi",
+      "stickers": [
+        {
+          "name": "power-bi",
+          "title": "Power BI"
+        },
+        {
+          "name": "gauge",
+          "title": "gauge"
+        },
+        {
+          "name": "line-chart",
+          "title": "line chart"
+        }
+      ],
+      "scene": [
+        "data",
+        0.002,
+        0.668015625,
+        0.496,
+        0.329984375
+      ]
+    },
+    "automation-developer": {
+      "badge": "robot",
+      "stickers": [
+        {
+          "name": "robot",
+          "title": "robot"
+        },
+        {
+          "name": "gear",
+          "title": "gear"
+        },
+        {
+          "name": "flowchart",
+          "title": "flowchart"
+        }
+      ],
+      "scene": [
+        "media-marketing",
+        0.002,
+        0.6689921875,
+        0.496,
+        0.3290078125
+      ]
+    },
+    "fullstack-developer": {
+      "badge": "stack",
+      "stickers": [
+        {
+          "name": "javascript",
+          "title": "JavaScript"
+        },
+        {
+          "name": "react",
+          "title": "React"
+        },
+        {
+          "name": "database",
+          "title": "database"
+        }
+      ],
+      "scene": [
+        "development",
+        0.002,
+        0.002,
+        0.496,
+        0.333890625
+      ]
+    },
+    "ios-developer": {
+      "badge": "swift",
+      "stickers": [
+        {
+          "name": "swift",
+          "title": "Swift"
+        },
+        {
+          "name": "phone",
+          "title": "phone"
+        },
+        {
+          "name": "app-grid",
+          "title": "app grid"
+        }
+      ],
+      "scene": [
+        "development",
+        0.502,
+        0.002,
+        0.496,
+        0.333890625
+      ]
+    },
+    "android-developer": {
+      "badge": "android",
+      "stickers": [
+        {
+          "name": "kotlin",
+          "title": "Kotlin"
+        },
+        {
+          "name": "android",
+          "title": "Android"
+        },
+        {
+          "name": "widget",
+          "title": "widget"
+        }
+      ],
+      "scene": [
+        "development",
+        0.002,
+        0.339890625,
+        0.496,
+        0.324125
+      ]
+    },
+    "cross-platform-developer": {
+      "badge": "devices",
+      "stickers": [
+        {
+          "name": "devices",
+          "title": "devices"
+        },
+        {
+          "name": "dart",
+          "title": "Dart"
+        },
+        {
+          "name": "react",
+          "title": "React"
+        }
+      ],
+      "scene": [
+        "development",
+        0.502,
+        0.339890625,
+        0.496,
+        0.324125
+      ]
+    },
+    "api-systems-engineer": {
+      "badge": "graphql",
+      "stickers": [
+        {
+          "name": "graphql",
+          "title": "GraphQL"
+        },
+        {
+          "name": "microservices",
+          "title": "microservices"
+        },
+        {
+          "name": "plug",
+          "title": "plug"
+        }
+      ],
+      "scene": [
+        "development",
+        0.002,
+        0.668015625,
+        0.496,
+        0.329984375
+      ]
+    },
+    "learn-python": {
+      "badge": "python",
+      "stickers": [
+        {
+          "name": "python",
+          "title": "Python"
+        },
+        {
+          "name": "terminal",
+          "title": "terminal"
+        },
+        {
+          "name": "code-file",
+          "title": "code file"
+        }
+      ],
+      "scene": [
+        "development",
+        0.502,
+        0.668015625,
+        0.496,
+        0.329984375
+      ]
+    },
+    "learn-git": {
+      "badge": "git",
+      "stickers": [
+        {
+          "name": "git",
+          "title": "Git"
+        },
+        {
+          "name": "git-branch",
+          "title": "git branch"
+        },
+        {
+          "name": "merge",
+          "title": "merge"
+        }
+      ],
+      "scene": [
+        "developer-skills",
+        0.002,
+        0.002,
+        0.496,
+        0.333890625
+      ]
+    },
+    "learn-docker": {
+      "badge": "docker",
+      "stickers": [
+        {
+          "name": "docker",
+          "title": "Docker"
+        },
+        {
+          "name": "container",
+          "title": "container"
+        },
+        {
+          "name": "terminal",
+          "title": "terminal"
+        }
+      ],
+      "scene": [
+        "developer-skills",
+        0.502,
+        0.002,
+        0.496,
+        0.333890625
+      ]
+    },
+    "learn-sql": {
+      "badge": "terminal",
+      "stickers": [
+        {
+          "name": "terminal",
+          "title": "terminal"
+        },
+        {
+          "name": "table",
+          "title": "table"
+        },
+        {
+          "name": "venn",
+          "title": "venn"
+        }
+      ],
+      "scene": [
+        "developer-skills",
+        0.002,
+        0.339890625,
+        0.496,
+        0.326078125
+      ]
+    },
+    "ai-engineer": {
+      "badge": "embeddings",
+      "stickers": [
+        {
+          "name": "embeddings",
+          "title": "embeddings"
+        },
+        {
+          "name": "rag",
+          "title": "rag"
+        },
+        {
+          "name": "brain",
+          "title": "brain"
+        }
+      ],
+      "scene": [
+        "data",
+        0.502,
+        0.668015625,
+        0.496,
+        0.329984375
+      ]
+    },
+    "cloud-engineer": {
+      "badge": "cloud",
+      "stickers": [
+        {
+          "name": "cloud",
+          "title": "cloud"
+        },
+        {
+          "name": "network",
+          "title": "network"
+        },
+        {
+          "name": "server",
+          "title": "server"
+        }
+      ],
+      "scene": [
+        "developer-skills",
+        0.002,
+        0.66996875,
+        0.496,
+        0.32803125
+      ]
+    },
+    "cybersecurity-specialist": {
+      "badge": "shield",
+      "stickers": [
+        {
+          "name": "shield",
+          "title": "shield"
+        },
+        {
+          "name": "padlock",
+          "title": "padlock"
+        },
+        {
+          "name": "bug",
+          "title": "bug"
+        }
+      ],
+      "scene": [
+        "developer-skills",
+        0.502,
+        0.66996875,
+        0.496,
+        0.32803125
+      ]
+    },
+    "ui-engineer": {
+      "badge": "component",
+      "stickers": [
+        {
+          "name": "component",
+          "title": "component"
+        },
+        {
+          "name": "html5",
+          "title": "HTML5"
+        },
+        {
+          "name": "css3",
+          "title": "CSS3"
+        }
+      ],
+      "scene": [
+        "design",
+        0.002,
+        0.002,
+        0.496,
+        0.3319375
+      ]
+    },
+    "product-manager": {
+      "badge": "roadmap",
+      "stickers": [
+        {
+          "name": "roadmap",
+          "title": "roadmap"
+        },
+        {
+          "name": "target",
+          "title": "target"
+        },
+        {
+          "name": "line-chart",
+          "title": "line chart"
+        }
+      ],
+      "scene": [
+        "design",
+        0.502,
+        0.002,
+        0.496,
+        0.3319375
+      ]
+    },
+    "business-analyst": {
+      "badge": "process",
+      "stickers": [
+        {
+          "name": "process",
+          "title": "process"
+        },
+        {
+          "name": "clipboard",
+          "title": "clipboard"
+        },
+        {
+          "name": "flowchart",
+          "title": "flowchart"
+        }
+      ],
+      "scene": [
+        "design",
+        0.002,
+        0.3379375,
+        0.496,
+        0.326078125
+      ]
+    },
+    "technical-project-coordinator": {
+      "badge": "gantt",
+      "stickers": [
+        {
+          "name": "gantt",
+          "title": "gantt"
+        },
+        {
+          "name": "jira",
+          "title": "Jira"
+        },
+        {
+          "name": "calendar",
+          "title": "calendar"
+        }
+      ],
+      "scene": [
+        "design",
+        0.502,
+        0.3379375,
+        0.496,
+        0.326078125
+      ]
+    },
+    "product-designer": {
+      "badge": "prototype",
+      "stickers": [
+        {
+          "name": "prototype",
+          "title": "prototype"
+        },
+        {
+          "name": "interview",
+          "title": "interview"
+        },
+        {
+          "name": "layers",
+          "title": "layers"
+        }
+      ],
+      "scene": [
+        "design",
+        0.002,
+        0.668015625,
+        0.496,
+        0.329984375
+      ]
+    },
+    "design-systems-specialist": {
+      "badge": "tokens",
+      "stickers": [
+        {
+          "name": "tokens",
+          "title": "tokens"
+        },
+        {
+          "name": "component",
+          "title": "component"
+        },
+        {
+          "name": "accessibility",
+          "title": "accessibility"
+        }
+      ],
+      "scene": [
+        "design",
+        0.502,
+        0.668015625,
+        0.496,
+        0.329984375
+      ]
+    },
+    "graphic-designer": {
+      "badge": "palette",
+      "stickers": [
+        {
+          "name": "palette",
+          "title": "palette"
+        },
+        {
+          "name": "typography",
+          "title": "typography"
+        },
+        {
+          "name": "grid",
+          "title": "grid"
+        }
+      ],
+      "scene": [
+        "media-marketing",
+        0.002,
+        0.002,
+        0.496,
+        0.329984375
+      ]
+    },
+    "digital-marketing": {
+      "badge": "megaphone",
+      "stickers": [
+        {
+          "name": "megaphone",
+          "title": "megaphone"
+        },
+        {
+          "name": "funnel",
+          "title": "funnel"
+        },
+        {
+          "name": "envelope",
+          "title": "envelope"
+        }
+      ],
+      "scene": [
+        "media-marketing",
+        0.502,
+        0.002,
+        0.496,
+        0.329984375
+      ]
+    },
+    "social-media-manager": {
+      "badge": "hashtag",
+      "stickers": [
+        {
+          "name": "hashtag",
+          "title": "hashtag"
+        },
+        {
+          "name": "calendar",
+          "title": "calendar"
+        },
+        {
+          "name": "comment",
+          "title": "comment"
+        }
+      ],
+      "scene": [
+        "media-marketing",
+        0.002,
+        0.335984375,
+        0.496,
+        0.3290078125
+      ]
+    },
+    "content-creator": {
+      "badge": "camera",
+      "stickers": [
+        {
+          "name": "camera",
+          "title": "camera"
+        },
+        {
+          "name": "microphone",
+          "title": "microphone"
+        },
+        {
+          "name": "ring-light",
+          "title": "ring light"
+        }
+      ],
+      "scene": [
+        "media-marketing",
+        0.502,
+        0.335984375,
+        0.496,
+        0.3290078125
+      ]
+    }
+  }
+}

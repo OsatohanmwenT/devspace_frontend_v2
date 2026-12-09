@@ -1,5 +1,7 @@
 "use client";
 
+import { PageNotice } from "~/components/ui/page-notice";
+
 import { AnimatePresence } from "motion/react";
 import { useRef, useState } from "react";
 import { useBreakpoint } from "~/hooks/use-breakpoint";
@@ -13,6 +15,7 @@ import { ComposeStage } from "./compose-stage";
 import { HomeCarousel } from "./home-carousel";
 import { HomeDesktop } from "./home-desktop";
 import { PromptBar } from "./prompt-bar";
+import { PageLoader } from "~/components/ui/spinner";
 
 function HomeContent({ data }: { data: HomeData }) {
   const breakpoint = useBreakpoint();
@@ -71,6 +74,10 @@ function HomeContent({ data }: { data: HomeData }) {
 
 export function HomeView() {
   const home = useLoad(getHome);
-  if (home.status !== "ready" || !home.data) return null;
+
+  if (home.status === "loading") return <PageLoader />;
+  if (home.status === "error") return <PageNotice title="Your home page didn’t load" retry={home.retry} />;
+  if (!home.data) return <PageNotice title="Let’s get you set up" text="Sign in or create a profile to see your progress." href="/welcome" action="Get started" />;
+  if (!home.data.courses.length) return <PageNotice title="What would you like to learn?" text="Choose a path to see your first lesson here." href="/paths" action="Explore paths" />;
   return <HomeContent data={home.data} />;
 }

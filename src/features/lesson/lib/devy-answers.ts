@@ -40,14 +40,15 @@ export function getGreeting(profile: Pick<Profile, "role"> | null, hintOnly: boo
 export function getPrompts(step: FlowStep, checked: boolean): Prompt[] {
   if (step.kind !== "activity") return [];
   if (step.type === "article") return step.content.example ? [prompt("summarise"), prompt("example")] : [prompt("summarise")];
-  if (step.type === "question") return checked ? [prompt("why"), prompt("explain")] : [prompt("hint")];
+  if (step.type === "question") return checked ? [...(step.question.explanation ? [prompt("why")] : []), prompt("explain")] : [prompt("hint")];
   return [];
 }
 
 // Names an option to rule out rather than the answer: derived from the data,
 // so it is always right and never a spoiler.
 function multipleChoiceHint(question: Extract<Question, { type: "multiple-choice" }>): DevyResponse {
-  const wrong = question.options.findIndex((_, index) => index !== question.correctIndex);
+  // Without a known right option (the server keeps it), nothing can be ruled out safely.
+  const wrong = question.correctIndex < 0 ? -1 : question.options.findIndex((_, index) => index !== question.correctIndex);
   if (wrong === -1) return { body: "Read the options again and pick the one that matches what the lesson showed." };
   return { body: ["It isn’t ", { strong: toPlainText(question.options[wrong]) }, ". Rule that one out and compare what’s left."] };
 }
@@ -77,7 +78,7 @@ export function getResponse(promptId: PromptId, step: FlowStep, checked: boolean
     case "explain": {
       const article = articleOf(step);
       if (!article?.sections.length) return conceptFallback(step, "Here’s the worked example again:");
-      return { body: article.sections.flatMap((section, index) => [...(index > 0 ? [" "] : []), { strong: `${section.title}. ` }, ...parts(section.body)]) };
+      return { body: article.sections.flatMap((section, index) => [...(index > 0 ? [" "] : []), ...(section.title ? [{ strong: `${section.title}. ` }] : []), ...parts(section.body)]) };
     }
     case "why":
       return checked && step.type === "question" ? { body: step.question.explanation } : null;

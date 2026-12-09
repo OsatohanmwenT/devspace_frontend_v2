@@ -1,67 +1,75 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createPrivateLeague, getPrivateLeagues, joinPrivateLeague, leavePrivateLeague, postLeagueMessage, updatePrivateLeague } from "./private-leagues-api";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const apiRequest = vi.hoisted(() => vi.fn());
+vi.mock("~/lib/api/api-client", () => ({ apiRequest }));
+
+import { createPrivateLeague, getPrivateLeagues, joinPrivateLeague, leavePrivateLeague, updatePrivateLeague } from "./private-leagues-api";
+
+const summary = (id: string, code: string | null) => ({ id, name: `League ${id}`, emoji: "🚀", kind: "friends", organizerOnly: false, code, capacity: 7 });
+const detail = (id: string, code: string | null) => ({ ...summary(id, code), openSpots: 5, standings: [{ id: "me", name: "Ada", score: 12, rank: 1, isCurrentUser: true, role: "", tag: null, delta: null }] });
+
+// Writes answer with a league; reads list the leagues, then one detail per league.
+const serveLeagues = (...leagues: ReturnType<typeof detail>[]) =>
+  apiRequest.mockImplementation(async (path: string, options?: { method?: string }) => {
+    if (options?.method) return summary("new", "ABC234");
+    if (path === "private-leagues") return leagues.map((league) => summary(league.id, league.code));
+    return leagues.find((league) => path === `private-leagues/${league.id}`);
+  });
 
 beforeEach(() => {
-  const store = new Map<string, string>();
-  vi.stubGlobal("localStorage", {
-    getItem: (key: string) => store.get(key) ?? null,
-    setItem: (key: string, value: string) => store.set(key, value),
-  });
-  localStorage.setItem("devspace-mock-db", JSON.stringify({ profile: { pathId: "machine-learning" }, progress: { xp: 25, seasonCoins: 5 } }));
+  apiRequest.mockReset();
 });
 
-afterEach(() => vi.unstubAllGlobals());
+describe("getPrivateLeagues", () => {
+  it("reads each league's board, and only the lead holds the code", async () => {
+    serveLeagues(detail("a", "ABC234"), detail("b", null));
 
-describe("private league flows", () => {
-  it("creates a populated friends league that survives reopening and leaves official progress intact", async () => {
-    const { data, id } = await createPrivateLeague("Study Crew", "🚀", "friends", true);
-    const league = data.leagues.find((entry) => entry.id === id)!;
-    expect(league.organizerOnly).toBe(false);
-    expect(league.code).toMatch(/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/);
-    expect(league.standings.length).toBeGreaterThanOrEqual(5);
-    expect(league.standings.find((entry) => entry.isCurrentUser)?.score).toBe(5);
-    expect((await getPrivateLeagues()).leagues[0].memberRivalIds).toEqual(league.memberRivalIds);
-    expect(JSON.parse(localStorage.getItem("devspace-mock-db")!).progress).toEqual({ xp: 25, seasonCoins: 5 });
+    const { leagues } = await getPrivateLeagues();
+
+    expect(leagues.map((league) => [league.id, league.isLead, league.code])).toEqual([["a", true, "ABC234"], ["b", false, null]]);
+    expect(leagues[0]).toMatchObject({ openSpots: 5, capacity: 7 });
+    expect(leagues[0].standings[0]).toMatchObject({ id: "me", score: 12, isCurrentUser: true });
+  });
+});
+
+describe("league changes", () => {
+  it("creates a league with a fresh idempotency key, organizer-only only for classes", async () => {
+    serveLeagues(detail("new", "ABC234"));
+
+    const { id } = await createPrivateLeague("  Study Crew ", "🚀", "friends", true);
+
+    const [path, options] = apiRequest.mock.calls[0];
+    expect(path).toBe("private-leagues");
+    expect(options).toMatchObject({ method: "POST", body: { name: "Study Crew", emoji: "🚀", kind: "friends", organizer_only: false } });
+    expect(options.headers["idempotency-key"]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(id).toBe("new");
   });
 
-  it("keeps a class organizer off the standings", async () => {
-    const { data } = await createPrivateLeague("Coding Cup", "🏆", "class", true);
-    expect(data.leagues[0].standings.length).toBeGreaterThanOrEqual(18);
-    expect(data.leagues[0].standings.some((entry) => entry.isCurrentUser)).toBe(false);
-    expect(data.leagues[0].leadId).toBe("you");
+  it("checks a code's shape before sending it", async () => {
+    await expect(joinPrivateLeague("abc")).rejects.toThrow("6 letters");
+    expect(apiRequest).not.toHaveBeenCalled();
+
+    serveLeagues(detail("new", null));
+    await joinPrivateLeague(" abc234 ");
+    expect(apiRequest).toHaveBeenCalledWith("private-leagues/join", { method: "POST", body: { code: "ABC234" } });
   });
 
-  it("validates codes and prevents joining your own league or the same joined league twice", async () => {
-    const { data } = await createPrivateLeague("My League", "🚀", "friends", false);
-    await expect(joinPrivateLeague(data.leagues[0].code)).rejects.toThrow("your own league");
-    await expect(joinPrivateLeague("O0I1AB")).rejects.toThrow("double-check");
-    const joined = await joinPrivateLeague("ABC234");
-    expect(joined.data.leagues.find((entry) => entry.id === joined.id)?.ownerId).toBeNull();
-    await expect(joinPrivateLeague("ABC234")).rejects.toThrow("already in");
-    await leavePrivateLeague(joined.id);
-    expect((await joinPrivateLeague("ABC234")).id).toBe(joined.id);
+  it("sends each lead setting to its own route", async () => {
+    serveLeagues(detail("a", "ABC234"));
+
+    await updatePrivateLeague("a", { name: " New name " });
+    await updatePrivateLeague("a", { removeMember: "u2" });
+    await updatePrivateLeague("a", { regenerateCode: true });
+
+    expect(apiRequest).toHaveBeenCalledWith("private-leagues/a", { method: "PUT", body: { name: "New name" } });
+    expect(apiRequest).toHaveBeenCalledWith("private-leagues/a/members/u2/remove", { method: "POST" });
+    expect(apiRequest).toHaveBeenCalledWith("private-leagues/a/invite", { method: "POST", headers: { "idempotency-key": expect.any(String) } });
   });
 
-  it("removes a member without filling the freed spot and retires regenerated invite codes", async () => {
-    const { data, id } = await createPrivateLeague("Study Crew", "🚀", "friends", false);
-    const league = data.leagues[0];
-    const updated = await updatePrivateLeague(id, { removeMember: league.memberRivalIds[0], name: "New name" });
-    expect(updated.leagues[0].memberRivalIds.length).toBe(league.memberRivalIds.length - 1);
-    expect(updated.leagues[0].openSpots).toBe(league.openSpots + 1);
-    expect(updated.leagues[0].name).toBe("New name");
-    await updatePrivateLeague(id, { regenerateCode: true });
-    await expect(joinPrivateLeague(league.code)).rejects.toThrow("expired");
-    expect((await getPrivateLeagues()).leagues[0].memberRivalIds).toEqual(updated.leagues[0].memberRivalIds);
-  });
+  it("leaves and returns the leagues still joined", async () => {
+    serveLeagues();
 
-  it("saves messages and restricts announcements and settings to the league owner", async () => {
-    const { id } = await createPrivateLeague("Study Crew", "🚀", "friends", false);
-    await postLeagueMessage(id, "general", "A saved message");
-    expect((await getPrivateLeagues()).messages[id].general.at(-1)?.text).toBe("A saved message");
-    const joined = await joinPrivateLeague("ABC234");
-    await expect(postLeagueMessage(joined.id, "announcements", "Not the lead")).rejects.toThrow("Only the lead");
-    await expect(updatePrivateLeague(joined.id, { name: "Changed" })).rejects.toThrow("Only the league owner");
-    await leavePrivateLeague(id);
-    expect((await getPrivateLeagues()).messages[id]).toBeUndefined();
+    expect(await leavePrivateLeague("a")).toEqual({ leagues: [] });
+    expect(apiRequest).toHaveBeenCalledWith("private-leagues/a/leave", { method: "POST" });
   });
 });

@@ -7,7 +7,9 @@ const PIN_TOP = 86;
 
 // Which region header is currently stuck under the site header, if any. The
 // pinned header paints a cover behind itself so lessons scrolling underneath
-// don't show through the gap above it.
+// don't show through the gap above it. A header being pushed up by the end of
+// its section sits above PIN_TOP, so it is not pinned: its cover would hide
+// its own card.
 export function usePinnedRegion(pathId: string) {
   const [pinnedId, setPinnedId] = useState<string | null>(null);
 
@@ -16,7 +18,7 @@ export function usePinnedRegion(pathId: string) {
       const pinned = [...document.querySelectorAll<HTMLElement>("[data-region-header]")]
         .filter((header) => {
           const bounds = header.getBoundingClientRect();
-          return bounds.top <= PIN_TOP && bounds.bottom > PIN_TOP;
+          return Math.abs(bounds.top - PIN_TOP) < 1;
         })
         .at(-1);
       setPinnedId(pinned?.dataset.regionHeader ?? null);

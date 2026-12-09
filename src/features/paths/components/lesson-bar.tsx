@@ -4,23 +4,18 @@ import { motion, useReducedMotion } from "motion/react";
 import { Button } from "~/components/ui/button";
 import type { DerivedLesson } from "../api/paths-api";
 
-type BarState = "open" | "done" | "closed";
+type BarState = "open" | "done";
 
-const LABELS: Record<BarState, string> = { open: "Current lesson", done: "Completed", closed: "Up next" };
+const LABELS: Record<BarState, string> = { open: "Current lesson", done: "Completed" };
 
 const LABEL_COLORS: Record<BarState, string> = {
   open: "text-[#2563eb] dark:text-[#88bdf2]",
   done: "text-[#065f6b] dark:text-[#04adc0]",
-  closed: "text-ink-soft dark:text-night-soft",
 };
 
-// Open: a soft blue glow, as if the current tile is live and tappable. Done: a calm teal edge. Closed: flat, dimmed and dashed, so it
-// reads as "not yet".
 const SURFACES: Record<BarState, string> = {
   open: "border-[#6f8cf0]/35 bg-white shadow-[0_30px_70px_-14px_rgb(111_140_240/0.3),0_70px_150px_-10px_rgb(111_140_240/0.2)] dark:bg-night-card",
   done: "border-[rgb(4_173_192/0.5)] bg-white shadow-[0_0_22px_-4px_rgb(4_173_192/0.35)] dark:bg-night-card",
-  closed:
-    "border-dashed border-[#d4d4d0] bg-[#f6f6f3] shadow-[0_0_20px_-4px_rgb(20_20_30/0.12)] dark:border-[#5a5a60] dark:bg-[#19191b] dark:shadow-[0_0_20px_-4px_rgb(154_154_168/0.3),0_0_48px_-10px_rgb(154_154_168/0.22)]",
 };
 
 type LessonBarProps = {
@@ -30,14 +25,12 @@ type LessonBarProps = {
   // False while the lesson's own tile is off screen: the bar only speaks for a tile you can see.
   visible: boolean;
   onStart: () => void;
-  onDetails: () => void;
   onListen?: () => void;
 };
 
-export function LessonBar({ lesson, started, flying, visible, onStart, onDetails, onListen }: LessonBarProps) {
+export function LessonBar({ lesson, started, flying, visible, onStart, onListen }: LessonBarProps) {
   const reducedMotion = useReducedMotion();
-  const canStart = lesson.derivedState === "current";
-  const state: BarState = canStart ? "open" : lesson.derivedState === "completed" ? "done" : "closed";
+  const state: BarState = lesson.derivedState === "completed" ? "done" : "open";
 
   return (
     <motion.aside
@@ -51,17 +44,15 @@ export function LessonBar({ lesson, started, flying, visible, onStart, onDetails
       className={`sticky bottom-[18px] z-5 isolate flex min-h-[124px] items-center justify-between gap-[18px] overflow-hidden rounded-[28px] border-[1.5px] px-7 py-8 max-tab:mx-0 max-tab:min-h-0 max-tab:gap-3 max-tab:rounded-2xl max-tab:p-3 max-tab:pl-4 max-tab:shadow-[0_18px_40px_-20px_rgba(0,0,0,.7)] ${SURFACES[state]}`}
     >
       <div className="relative z-1 min-w-0 max-tab:flex-1">
-        <span className={`text-[10px] font-bold tracking-[.08em] uppercase ${LABEL_COLORS[state]}`}>{LABELS[state]}</span>
-        <h2 className={`mt-[5px] truncate text-lg font-medium text-neutral-800 max-tab:mt-0.5 max-tab:text-[15px] dark:text-night-ink ${state === "closed" ? "opacity-75" : ""}`}>
+        <span className={`text-[10px] font-bold tracking-[.08em] uppercase ${LABEL_COLORS[state]}`}>{lesson.derivedState === "available" ? "Available" : LABELS[state]}</span>
+        <h2 className={`mt-[5px] truncate text-lg font-medium text-neutral-800 max-tab:mt-0.5 max-tab:text-[15px] dark:text-night-ink`}>
           {lesson.title}
         </h2>
-        {state === "closed" && <p className="mt-1.5 text-xs text-ink-soft max-tab:mt-0.5 dark:text-night-soft">Opens after your current lesson</p>}
       </div>
 
       <div className="relative z-1 flex flex-none items-center gap-3.5 max-tab:gap-2">
-      {canStart && (
         <Button className="min-h-11 px-7 whitespace-nowrap max-tab:px-5" disabled={flying} onClick={onStart}>
-          {started ? (
+          {state === "done" ? "Review lesson" : started ? (
             "Continue"
           ) : (
             <>
@@ -70,12 +61,6 @@ export function LessonBar({ lesson, started, flying, visible, onStart, onDetails
             </>
           )}
         </Button>
-      )}
-      {!canStart && lesson.derivedState === "available" && (
-        <Button variant="neutral" className="min-h-11 px-5 whitespace-nowrap" onClick={onDetails}>
-          Lesson details
-        </Button>
-      )}
       {onListen && (
         <button
           type="button"

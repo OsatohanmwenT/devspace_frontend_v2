@@ -7,15 +7,13 @@ import { AccountMenu } from "./account-menu";
 import { HeaderStats } from "./header-stats";
 import { PrimaryNav } from "./primary-nav";
 
-// The header's content lines up with the 1160px page column, so its side
+// The header's content lines up with the 1320px page column, so its side
 // padding grows with the viewport.
-export function SiteHeader({ summary }: { summary: ProgressSummary }) {
+export function SiteHeader({ summary }: { summary: ProgressSummary | null }) {
   return (
-    <header className="sticky top-0 z-30 flex h-16 w-full items-center border-b border-line bg-white/95 px-[max(22px,calc((100vw-1160px)/2))] backdrop-blur-md max-[680px]:px-4 dark:border-night-line dark:bg-night/95">
+    <header className="sticky top-0 z-30 flex h-16 w-full items-center border-b border-line bg-white/95 px-[max(22px,calc((100vw-1320px)/2))] backdrop-blur-md max-[680px]:px-4 dark:border-night-line dark:bg-night/95">
       <Link
         href="/home"
-        data-cuelume-press="pulse"
-        data-cuelume-release="release"
         className="focus-ring flex items-center rounded-lg"
         aria-label="Devspace home"
       >
@@ -39,7 +37,7 @@ export function SiteHeader({ summary }: { summary: ProgressSummary }) {
       <PrimaryNav />
 
       <div className="ml-auto flex items-center gap-3.5 max-tab:gap-2.5 sm:gap-3">
-        <HeaderStats summary={summary} />
+        {summary && <HeaderStats summary={summary} />}
         <AccountMenu />
       </div>
     </header>

@@ -25,7 +25,7 @@ export function FirstLessonWelcome({ pathTitle, lessonTitle, onBegin }: FirstLes
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: SWAP.in, ease: SWAP.ease }}
-      className="fixed inset-0 z-30 grid place-items-center bg-[linear-gradient(to_bottom,#fafaf8_0%,#fafaf8_42%,#fff1bd_100%)] px-6 py-8 text-neutral-800 max-[680px]:px-4 dark:bg-[linear-gradient(to_bottom,#121214_0%,#121214_42%,#3a2d0d_100%)] dark:text-night-ink"
+      className="fixed inset-0 z-30 grid place-items-center bg-[linear-gradient(to_bottom,#fafaf8_0%,#fafaf8_42%,#fff1bd_100%)] px-6 py-8 text-neutral-800 max-[680px]:px-4 dark:bg-[linear-gradient(to_bottom,#161618_0%,#161618_42%,#3a2d0d_100%)] dark:text-night-ink"
       aria-label="Your first lesson"
     >
       <main ref={rootRef} className="grid w-full max-w-[520px] justify-items-center text-center">
@@ -42,7 +42,7 @@ export function FirstLessonWelcome({ pathTitle, lessonTitle, onBegin }: FirstLes
         <h1
           data-build
           data-build-order="1"
-          className="mt-3 mb-2 font-display text-[clamp(28px,4vw,38px)] leading-[1.14] font-semibold"
+          className="mt-3 mb-3 font-display text-[clamp(32px,5vw,46px)] leading-[1.1] font-bold"
         >
           Your first lesson is ready
         </h1>
